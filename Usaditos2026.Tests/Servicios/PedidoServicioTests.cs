@@ -201,5 +201,75 @@ namespace Usaditos2026.Tests.Servicios
 
             Assert.Contains("El pedido no se puede cancelar porque está Entregado", ex.Message);
         }
+
+        [Fact]
+        public async Task ConfirmarPedido_CalculaYGuardaSnapshotDeComision_50PorCientoRopaY60PorCientoAccesoriosJuguetes()
+        {
+            // Arrange
+            var cliente = await CrearClienteAsync("Cliente Consig", "consig@test.com");
+            var catRopa = await CrearCategoriaAsync("Remeras", "Indumentaria infantil", ConsignacionConstantes.PorcentajeIndumentaria);
+            var catJuguetes = await CrearCategoriaAsync("Accesorios y Juguetes", "Juguetes y accesorios", ConsignacionConstantes.PorcentajeAccesoriosJuguetes);
+            var proveedora = await CrearProveedoraAsync("14", "María López");
+
+            var prendaRopa = await CrearProductoAsync(
+                catRopa.Id,
+                "Campera Jean",
+                precio: 10000m,
+                stockDisponible: 2,
+                proveedoraId: proveedora.Id,
+                porcentajeConsignante: null); // Toma el 50% de la categoría Ropa
+
+            var juguete = await CrearProductoAsync(
+                catJuguetes.Id,
+                "Bloques de Madera",
+                precio: 7500m,
+                stockDisponible: 3,
+                proveedoraId: proveedora.Id,
+                porcentajeConsignante: null); // Toma el 60% de la categoría Accesorios y Juguetes
+
+            var prendaPropia = await CrearProductoAsync(
+                catRopa.Id,
+                "Buzo Propio",
+                precio: 6000m,
+                stockDisponible: 2,
+                proveedoraId: null,
+                porcentajeConsignante: null);
+
+            await _carritoServicio.AgregarProductoAsync(cliente.Id, new AgregarItemCarritoRequest { ProductoId = prendaRopa.Id, Cantidad = 1 });
+            await _carritoServicio.AgregarProductoAsync(cliente.Id, new AgregarItemCarritoRequest { ProductoId = juguete.Id, Cantidad = 2 });
+            await _carritoServicio.AgregarProductoAsync(cliente.Id, new AgregarItemCarritoRequest { ProductoId = prendaPropia.Id, Cantidad = 1 });
+
+            var checkout = new ConfirmarPedidoRequest
+            {
+                TelefonoContacto = "3534112233",
+                TipoEntrega = TipoEntrega.Retiro,
+                MetodoPago = MetodoPago.Transferencia
+            };
+
+            // Act
+            var pedidoDto = await _pedidoServicio.ConfirmarPedidoAsync(cliente.Id, checkout);
+
+            // Cambiamos porcentajes futuros de las categorías para verificar inmutabilidad del snapshot
+            catRopa.PorcentajeConsignante = 70m;
+            catJuguetes.PorcentajeConsignante = 80m;
+            await Context.SaveChangesAsync();
+
+            // Assert
+            var items = await Context.ItemsPedido
+                .Where(i => i.PedidoId == pedidoDto.Id)
+                .ToListAsync();
+
+            var itemRopa = Assert.Single(items, i => i.ProductoId == prendaRopa.Id);
+            Assert.Equal(50m, itemRopa.PorcentajeConsignanteAplicado);
+            Assert.Equal(5000m, itemRopa.MontoProveedora); // 10000 * 1 * 50%
+
+            var itemJuguete = Assert.Single(items, i => i.ProductoId == juguete.Id);
+            Assert.Equal(60m, itemJuguete.PorcentajeConsignanteAplicado);
+            Assert.Equal(9000m, itemJuguete.MontoProveedora); // 7500 * 2 * 60%
+
+            var itemPropio = Assert.Single(items, i => i.ProductoId == prendaPropia.Id);
+            Assert.Null(itemPropio.PorcentajeConsignanteAplicado);
+            Assert.Null(itemPropio.MontoProveedora);
+        }
     }
 }

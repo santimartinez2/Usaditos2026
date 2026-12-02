@@ -1,0 +1,238 @@
+@page "/consignacion"
+@rendermode InteractiveServer
+@using Usaditos2026.Servicios.Interfaces
+@using Usaditos2026.Shared.DTOs
+@using Usaditos2026.Shared.Utilidades
+@inject ITiendaServicio TiendaServicio
+
+<PageTitle>Vendé en Consignación · Usaditos Hernando</PageTitle>
+
+<div class="consignacion-page">
+    <!-- Hero Editorial -->
+    <section class="hero-card p-4 p-md-5 mb-5" aria-labelledby="consignacion-hero-title">
+        <div class="row align-items-center g-4">
+            <div class="col-12 col-lg-8">
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill hero-badge mb-3">
+                    <span aria-hidden="true">🌿</span>
+                    <span>Moda Circular · Usaditos Hernando</span>
+                </div>
+                <h1 id="consignacion-hero-title" class="hero-title font-serif mb-3">
+                    Dale una segunda vida a la ropa de tus chicos y ganá dinero
+                </h1>
+                <p class="hero-subtitle mb-4">
+                    Traé las prendas, calzado, accesorios o juguetes que ya no usan. Nosotros nos encargamos de las fotos, la publicación y la venta en nuestro local de Hernando, y vos cobrás por transferencia del <strong>1 al 10 del mes siguiente</strong>.
+                </p>
+
+                <div class="d-flex flex-wrap gap-3 align-items-center">
+                    @if (!string.IsNullOrWhiteSpace(_enlaceWhatsApp))
+                    {
+                        <a href="@_enlaceWhatsApp"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-primary btn-lg px-4 py-2.5 d-inline-flex align-items-center gap-2 shadow-sm">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                            </svg>
+                            <span>Coordinar entrega por WhatsApp</span>
+                        </a>
+                    }
+                    <a href="/catalogo" class="btn btn-outline-primary btn-lg px-4 py-2.5">
+                        Explorar catálogo
+                    </a>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-4">
+                <div class="hero-highlight-box p-4 rounded-4">
+                    <div class="highlight-pill mb-2">Sin complicaciones</div>
+                    <ul class="list-unstyled mb-0 d-flex flex-column gap-2.5 small">
+                        <li class="d-flex align-items-start gap-2">
+                            <span class="check-circle" aria-hidden="true">✓</span>
+                            <span><strong>Talles de 2 años hasta 16-18 años</strong> (ropa, calzado, accesorios y juguetes).</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <span class="check-circle" aria-hidden="true">✓</span>
+                            <span><strong>50% para vos</strong> en ropa y <strong>60% para vos</strong> en accesorios y juguetes.</span>
+                        </li>
+                        <li class="d-flex align-items-start gap-2">
+                            <span class="check-circle" aria-hidden="true">✓</span>
+                            <span><strong>Transferencia asegurada</strong> a tu Alias del 1 al 10 de cada mes.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cómo funciona en 3 pasos -->
+    <section class="mb-5" aria-labelledby="pasos-title">
+        <div class="text-center mb-4">
+            <span class="section-eyebrow">Simple y transparente</span>
+            <h2 id="pasos-title" class="section-title font-serif">¿Cómo funciona en 3 pasos?</h2>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12 col-md-4">
+                <article class="step-card p-4 h-100">
+                    <div class="step-number font-serif mb-3">1</div>
+                    <h3 class="h5 font-serif text-main mb-2">Seleccionás y traés las prendas</h3>
+                    <p class="text-muted mb-0">
+                        Elegí ropa, calzado, accesorios o juguetes que estén en excelente estado, lavados y sin manchas. Coordinamos por WhatsApp para recibirlos en el local y etiquetar todo con tu número de proveedora.
+                    </p>
+                </article>
+            </div>
+            <div class="col-12 col-md-4">
+                <article class="step-card p-4 h-100">
+                    <div class="step-number font-serif mb-3">2</div>
+                    <h3 class="h5 font-serif text-main mb-2">Las publicamos y vendemos</h3>
+                    <p class="text-muted mb-0">
+                        Fijamos el precio justo, les sacamos fotos y las exhibimos tanto en el local como en la tienda online durante toda la temporada para que encuentren una nueva familia.
+                    </p>
+                </article>
+            </div>
+            <div class="col-12 col-md-4">
+                <article class="step-card p-4 h-100">
+                    <div class="step-number font-serif mb-3">3</div>
+                    <h3 class="h5 font-serif text-main mb-2">Cobrás del 1 al 10 del mes siguiente</h3>
+                    <p class="text-muted mb-0">
+                        Al cerrar el mes te enviamos el detalle de todo lo vendido y te transferimos el monto correspondiente directo a tu Alias bancario entre el 1 y el 10 del mes siguiente.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Esquema de Comisiones -->
+    <section class="mb-5" aria-labelledby="comisiones-title">
+        <div class="text-center mb-4">
+            <span class="section-eyebrow">Ganancias claras</span>
+            <h2 id="comisiones-title" class="section-title font-serif">¿Cuánto ganás por cada venta?</h2>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            <div class="col-12 col-md-6 col-lg-5">
+                <article class="commission-card commission-ropa p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="commission-tag">Indumentaria y Calzado</span>
+                        <span class="commission-pct font-serif">50%</span>
+                    </div>
+                    <h3 class="h5 font-serif text-main mb-2">50% para vos · 50% para la tienda</h3>
+                    <p class="text-muted mb-0">
+                        Aplica a toda la ropa infantil y juvenil (remeras, pantalones, buzos, camperas, vestidos, ropa deportiva) y calzado.
+                    </p>
+                </article>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-5">
+                <article class="commission-card commission-acc p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="commission-tag tag-accent">Accesorios y Juguetes</span>
+                        <span class="commission-pct font-serif">60%</span>
+                    </div>
+                    <h3 class="h5 font-serif text-main mb-2">60% para vos · 40% para la tienda</h3>
+                    <p class="text-muted mb-0">
+                        Aplica a mochilas, gorros, accesorios infantiles y juguetes completos, limpios y en excelente estado de funcionamiento.
+                    </p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- Requisitos y Modalidad -->
+    <section class="mb-5" aria-labelledby="requisitos-title">
+        <div class="row g-4">
+            <div class="col-12 col-lg-6">
+                <article class="info-card p-4 h-100">
+                    <h2 id="requisitos-title" class="h4 font-serif text-main mb-3">Requisitos de aceptación</h2>
+                    <ul class="requisitos-list list-unstyled mb-0 d-flex flex-column gap-3">
+                        <li>
+                            <strong>Talles aceptados:</strong> niños y adolescentes desde <strong>2 años hasta 16-18 años</strong> (ropa, calzado, accesorios y juguetes).
+                        </li>
+                        <li>
+                            <strong>Estado impecable:</strong> recibimos únicamente prendas en <strong>excelente estado, lavadas y sin manchas</strong>, con cierres, botones y costuras sanas.
+                        </li>
+                        <li>
+                            <strong>Según temporada:</strong> priorizamos prendas acordes a la estación vigente para maximizar las posibilidades de venta.
+                        </li>
+                    </ul>
+                </article>
+            </div>
+
+            <div class="col-12 col-lg-6">
+                <article class="info-card p-4 h-100">
+                    <h2 class="h4 font-serif text-main mb-3">Modalidad de exhibición y pagos</h2>
+                    <ul class="requisitos-list list-unstyled mb-0 d-flex flex-column gap-3">
+                        <li>
+                            <strong>Precio de venta:</strong> lo fija siempre Usaditos Hernando buscando un equilibrio justo para vender rápido y cuidar tu ganancia.
+                        </li>
+                        <li>
+                            <strong>Cierre de temporada:</strong> las prendas se exhiben durante la temporada. Si alguna no se vende, podés optar por <strong>rebajar su precio para la siguiente temporada</strong> o <strong>retirarla en devolución</strong>.
+                        </li>
+                        <li>
+                            <strong>Liquidación mensual:</strong> las ventas de un mes se liquidan del <strong>1 al 10 del mes siguiente</strong> mediante transferencia bancaria a tu Alias.
+                        </li>
+                    </ul>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA final + Datos dinámicos del local -->
+    <section class="cta-local-card p-4 p-md-5 text-center" aria-labelledby="coordinar-title">
+        <h2 id="coordinar-title" class="font-serif text-main mb-2">¿Tenés ropa lista para traer?</h2>
+        <p class="text-muted mb-4 mx-auto" style="max-width: 620px;">
+            Escribinos por WhatsApp para coordinar día y horario de entrega en nuestro local. ¡Te respondemos enseguida!
+        </p>
+
+        <div class="row g-3 justify-content-center mb-4">
+            @if (!string.IsNullOrWhiteSpace(_tiendaInfo.Direccion))
+            {
+                <div class="col-12 col-sm-6 col-md-4">
+                    <div class="local-detail-pill p-3 rounded-3 h-100">
+                        <div class="small text-muted fw-bold text-uppercase mb-1">Dirección del local</div>
+                        <div class="fw-semibold text-main">@_tiendaInfo.Direccion</div>
+                    </div>
+                </div>
+            }
+            @if (!string.IsNullOrWhiteSpace(_tiendaInfo.Horario))
+            {
+                <div class="col-12 col-sm-6 col-md-4">
+                    <div class="local-detail-pill p-3 rounded-3 h-100">
+                        <div class="small text-muted fw-bold text-uppercase mb-1">Horarios de atención</div>
+                        <div class="fw-semibold text-main">@_tiendaInfo.Horario</div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(_enlaceWhatsApp))
+        {
+            <a href="@_enlaceWhatsApp"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-primary btn-lg px-5 py-3 d-inline-flex align-items-center gap-2 shadow-sm">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                </svg>
+                <span>Coordinar entrega por WhatsApp</span>
+            </a>
+        }
+    </section>
+</div>
+
+@code {
+    private TiendaInfoDto _tiendaInfo = new();
+    private string _enlaceWhatsApp = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        _tiendaInfo = TiendaServicio.ObtenerInfo();
+        var telefono = !string.IsNullOrWhiteSpace(_tiendaInfo.WhatsApp)
+            ? _tiendaInfo.WhatsApp
+            : _tiendaInfo.Telefono;
+
+        _enlaceWhatsApp = WhatsAppHelper.ConstruirEnlace(
+            telefono,
+            "¡Hola Usaditos Hernando! Quiero coordinar una entrega de prendas en consignación.");
+    }
+}

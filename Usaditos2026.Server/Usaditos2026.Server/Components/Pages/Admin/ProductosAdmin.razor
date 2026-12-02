@@ -103,7 +103,7 @@
                     <input id="filtro-texto"
                            type="text"
                            class="form-control"
-                           placeholder="Buscar por nombre o descripción..."
+                           placeholder="Buscar por nombre, descripción o N° proveedora..."
                            @bind="_textoBusqueda"
                            @bind:event="oninput" />
                 </div>
@@ -128,6 +128,7 @@
                     <option value="">Todos los estados</option>
                     <option value="activos">Solo Activos</option>
                     <option value="inactivos">Solo Pausados / Inactivos</option>
+                    <option value="devueltas">Solo Devueltas a proveedora</option>
                 </select>
             </div>
 
@@ -178,6 +179,7 @@
                         <tr>
                             <th scope="col" class="th-foto">Foto</th>
                             <th scope="col">Nombre</th>
+                            <th scope="col">Consignación</th>
                             <th scope="col">Categoría</th>
                             <th scope="col">Talle</th>
                             <th scope="col">Estado</th>
@@ -231,6 +233,20 @@
                                     </div>
                                 </td>
 
+                                <!-- Consignación / Proveedora -->
+                                <td>
+                                    @if (prod.ProveedoraId.HasValue && !string.IsNullOrWhiteSpace(prod.NumeroProveedora))
+                                    {
+                                        <span class="badge-proveedora" title="@prod.NombreProveedora (@((prod.PorcentajeConsignante ?? 50m).ToString("0.##"))%)">
+                                            #@prod.NumeroProveedora
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge-stock-propio">Propio</span>
+                                    }
+                                </td>
+
                                 <!-- Categoría -->
                                 <td>
                                     <span class="badge-categoria">
@@ -278,21 +294,37 @@
 
                                 <!-- Interruptor Activo -->
                                 <td class="text-center">
+                                    @{
+                                        var esDevuelta = string.Equals(prod.Estado, nameof(EstadoPrenda.Devuelta), StringComparison.OrdinalIgnoreCase);
+                                    }
                                     <div class="form-check form-switch d-inline-block m-0">
                                         <input class="form-check-input switch-activo"
                                                type="checkbox"
                                                role="switch"
                                                id="switch-prod-@prod.Id"
                                                checked="@prod.Activo"
-                                               disabled="@(_procesandoId == prod.Id)"
+                                               disabled="@(_procesandoId == prod.Id || esDevuelta)"
                                                @onchange="() => CambiarEstadoActivoAsync(prod)"
-                                               title="@(prod.Activo ? "Desactivar producto" : "Activar producto")" />
+                                               title="@(esDevuelta ? "Prenda devuelta a proveedora" : (prod.Activo ? "Desactivar producto" : "Activar producto"))" />
                                     </div>
                                 </td>
 
                                 <!-- Acciones -->
                                 <td class="text-end">
                                     <div class="d-inline-flex gap-1">
+                                        @if (prod.ProveedoraId.HasValue && !esDevuelta)
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-action btn-action-devolver"
+                                                    title="Marcar como devuelta a proveedora"
+                                                    disabled="@(_procesandoId == prod.Id)"
+                                                    @onclick="() => PedirConfirmacionDevolver(prod)">
+                                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <polyline points="9 14 4 9 9 4"></polyline>
+                                                    <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+                                                </svg>
+                                            </button>
+                                        }
                                         <a href="/admin/productos/@prod.Id" class="btn btn-action" title="Editar producto">
                                             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
@@ -349,6 +381,10 @@
                             </div>
 
                             <div class="d-flex flex-wrap gap-1.5 align-items-center mt-1 mb-2">
+                                @if (prod.ProveedoraId.HasValue && !string.IsNullOrWhiteSpace(prod.NumeroProveedora))
+                                {
+                                    <span class="badge-proveedora">#@prod.NumeroProveedora</span>
+                                }
                                 <span class="badge-categoria">@prod.NombreCategoria</span>
                                 <span class="badge-talle">@TalleTextoHelper.ObtenerTexto(prod.Talle)</span>
                                 <span class="badge-estado-prenda estado-@prod.Estado.ToLowerInvariant()">
@@ -364,15 +400,28 @@
                                     </span>
                                 </div>
 
-                                <div class="d-flex align-items-center gap-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    @{
+                                        var esDevueltaMovil = string.Equals(prod.Estado, nameof(EstadoPrenda.Devuelta), StringComparison.OrdinalIgnoreCase);
+                                    }
                                     <div class="form-check form-switch m-0" title="Activar/Desactivar">
                                         <input class="form-check-input switch-activo"
                                                type="checkbox"
                                                role="switch"
                                                checked="@prod.Activo"
-                                               disabled="@(_procesandoId == prod.Id)"
+                                               disabled="@(_procesandoId == prod.Id || esDevueltaMovil)"
                                                @onchange="() => CambiarEstadoActivoAsync(prod)" />
                                     </div>
+
+                                    @if (prod.ProveedoraId.HasValue && !esDevueltaMovil)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-warning text-dark"
+                                                disabled="@(_procesandoId == prod.Id)"
+                                                @onclick="() => PedirConfirmacionDevolver(prod)">
+                                            Devuelta
+                                        </button>
+                                    }
 
                                     <a href="/admin/productos/@prod.Id" class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -391,11 +440,43 @@
     }
 </div>
 
+<!-- Modal de confirmación: Marcar como devuelta -->
+@if (_productoParaDevolver != null)
+{
+    <div class="modal-backdrop fade show" style="z-index: 1050;"></div>
+    <div class="modal fade show d-block" tabindex="-1" style="z-index: 1055;" role="dialog">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 p-2">
+                <div class="modal-body p-4 text-center">
+                    <h3 class="h5 font-serif text-main mb-2">¿Marcar prenda como devuelta?</h3>
+                    <p class="text-muted small mb-4">
+                        La prenda <strong>“@_productoParaDevolver.Nombre”</strong>
+                        @if (!string.IsNullOrWhiteSpace(_productoParaDevolver.NumeroProveedora))
+                        {
+                            <span> (Proveedora <strong>#@_productoParaDevolver.NumeroProveedora</strong>)</span>
+                        }
+                        quedará en estado <strong>Devuelta a proveedora</strong>, se ocultará del catálogo público, su stock pasará a 0 y no entrará en futuras liquidaciones.
+                    </p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-outline-secondary px-4" @onclick="() => _productoParaDevolver = null">
+                            Cancelar
+                        </button>
+                        <button type="button" class="btn btn-primary px-4" disabled="@(_procesandoId == _productoParaDevolver.Id)" @onclick="ConfirmarMarcarDevueltaAsync">
+                            Confirmar devolución
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     private List<ProductoAdminDto> _productos = new();
     private List<CategoriaDto> _categorias = new();
     private bool _cargando = true;
     private int? _procesandoId;
+    private ProductoAdminDto? _productoParaDevolver;
 
     // Filtros
     private string _textoBusqueda = string.Empty;
@@ -447,7 +528,9 @@
                 resultado = resultado.Where(p =>
                     (!string.IsNullOrEmpty(p.Nombre) && p.Nombre.ToLowerInvariant().Contains(query)) ||
                     (!string.IsNullOrEmpty(p.Descripcion) && p.Descripcion.ToLowerInvariant().Contains(query)) ||
-                    (!string.IsNullOrEmpty(p.Observaciones) && p.Observaciones.ToLowerInvariant().Contains(query))
+                    (!string.IsNullOrEmpty(p.Observaciones) && p.Observaciones.ToLowerInvariant().Contains(query)) ||
+                    (!string.IsNullOrEmpty(p.NumeroProveedora) && p.NumeroProveedora.ToLowerInvariant().Contains(query)) ||
+                    (!string.IsNullOrEmpty(p.NombreProveedora) && p.NombreProveedora.ToLowerInvariant().Contains(query))
                 );
             }
 
@@ -463,6 +546,10 @@
             else if (_estadoActivoFiltro == "inactivos")
             {
                 resultado = resultado.Where(p => !p.Activo);
+            }
+            else if (_estadoActivoFiltro == "devueltas")
+            {
+                resultado = resultado.Where(p => string.Equals(p.Estado, nameof(EstadoPrenda.Devuelta), StringComparison.OrdinalIgnoreCase));
             }
 
             return resultado.ToList();
@@ -515,6 +602,49 @@
         finally
         {
             _procesandoId = null;
+        }
+    }
+
+    private void PedirConfirmacionDevolver(ProductoAdminDto prod)
+    {
+        _errorConcurrencia = false;
+        _mensajeError = null;
+        _mensajeExito = null;
+        _productoParaDevolver = prod;
+    }
+
+    private async Task ConfirmarMarcarDevueltaAsync()
+    {
+        if (_productoParaDevolver is null) return;
+
+        var prod = _productoParaDevolver;
+        _procesandoId = prod.Id;
+        _mensajeError = null;
+        _mensajeExito = null;
+
+        try
+        {
+            var actualizado = await AdminCatalogoServicio.MarcarComoDevueltaAsync(prod.Id, prod.RowVersion);
+            prod.RowVersion = actualizado.RowVersion;
+            prod.Activo = actualizado.Activo;
+            prod.StockDisponible = actualizado.StockDisponible;
+            prod.Estado = actualizado.Estado;
+            prod.EstadoTexto = actualizado.EstadoTexto;
+            _mensajeExito = $"Se marcó '{prod.Nombre}' como devuelta a su proveedora.";
+        }
+        catch (ProductoModificadoException)
+        {
+            _errorConcurrencia = true;
+            _mensajeError = "El producto fue modificado, recargá";
+        }
+        catch (Exception ex)
+        {
+            _mensajeError = $"Error al marcar como devuelta: {ex.Message}";
+        }
+        finally
+        {
+            _procesandoId = null;
+            _productoParaDevolver = null;
         }
     }
 }

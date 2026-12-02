@@ -13,5 +13,9 @@ namespace Usaditos2026.BD.Datos.Entity
         public string NombreProducto { get; set; }
         public int Cantidad { get; set; }
         public decimal PrecioUnitario { get; set; }
+        public decimal? PorcentajeConsignanteAplicado { get; set; }
+        public decimal? MontoProveedora { get; set; }
+        public int? LiquidacionConsignacionId { get; set; }
+        public LiquidacionConsignacion? LiquidacionConsignacion { get; set; }
     }
 }

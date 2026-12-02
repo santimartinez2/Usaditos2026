@@ -59,16 +59,39 @@ namespace Usaditos2026.Tests.Helpers
 
         protected async Task<Categoria> CrearCategoriaAsync(
             string nombre = "Remeras",
-            string descripcion = "Remeras y musculosas")
+            string descripcion = "Remeras y musculosas",
+            decimal porcentajeConsignante = ConsignacionConstantes.PorcentajeIndumentaria)
         {
             var categoria = new Categoria
             {
                 Nombre = nombre,
-                Descripcion = descripcion
+                Descripcion = descripcion,
+                PorcentajeConsignante = porcentajeConsignante
             };
             Context.Categorias.Add(categoria);
             await Context.SaveChangesAsync();
             return categoria;
+        }
+
+        protected async Task<Proveedora> CrearProveedoraAsync(
+            string numeroProveedora = "14",
+            string nombreCompleto = "Laura Gómez",
+            string whatsApp = "3534123456",
+            string alias = "LAURA.GOMEZ.MP",
+            bool activa = true)
+        {
+            var proveedora = new Proveedora
+            {
+                NumeroProveedora = numeroProveedora,
+                NombreCompleto = nombreCompleto,
+                WhatsApp = whatsApp,
+                Alias = alias,
+                Activa = activa,
+                FechaAlta = DateTime.UtcNow
+            };
+            Context.Proveedoras.Add(proveedora);
+            await Context.SaveChangesAsync();
+            return proveedora;
         }
 
         protected async Task<Producto> CrearProductoAsync(
@@ -79,7 +102,9 @@ namespace Usaditos2026.Tests.Helpers
             bool activo = true,
             string talle = "Talle único",
             EstadoPrenda estado = EstadoPrenda.MuyBueno,
-            byte[]? rowVersion = null)
+            byte[]? rowVersion = null,
+            int? proveedoraId = null,
+            decimal? porcentajeConsignante = null)
         {
             var producto = new Producto
             {
@@ -89,6 +114,8 @@ namespace Usaditos2026.Tests.Helpers
                 StockDisponible = stockDisponible,
                 Activo = activo,
                 CategoriaId = categoriaId,
+                ProveedoraId = proveedoraId,
+                PorcentajeConsignante = porcentajeConsignante,
                 Talle = talle,
                 Estado = estado,
                 FechaAlta = DateTime.UtcNow,

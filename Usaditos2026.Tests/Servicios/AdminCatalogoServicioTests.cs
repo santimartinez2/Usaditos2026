@@ -18,6 +18,7 @@ namespace Usaditos2026.Tests.Servicios
         public AdminCatalogoServicioTests()
         {
             var adminCatalogoRepo = new AdminCatalogoRepositorio(Context);
+            var proveedoraRepo = new ProveedoraRepositorio(Context);
             var opciones = Options.Create(new ImagenesOpciones
             {
                 Ruta = "App_Data/uploads/productos",
@@ -26,6 +27,7 @@ namespace Usaditos2026.Tests.Servicios
 
             _adminCatalogoServicio = new AdminCatalogoServicio(
                 adminCatalogoRepo,
+                proveedoraRepo,
                 new AlmacenImagenesFake(),
                 opciones,
                 NullLogger<AdminCatalogoServicio>.Instance);
@@ -102,6 +104,39 @@ namespace Usaditos2026.Tests.Servicios
                 _adminCatalogoServicio.DesactivarProductoAsync(producto.Id, rowVersionViejo));
 
             Assert.Contains("El producto fue modificado, recargá", ex.Message);
+        }
+
+        [Fact]
+        public async Task MarcarComoDevuelta_OcultaDelCatalogoPoneStockCeroYBloqueaReactivacionDirecta()
+        {
+            // Arrange
+            var categoria = await CrearCategoriaAsync("Remeras", "Remeras", 50m);
+            var proveedora = await CrearProveedoraAsync("22", "Ana Torres");
+            var versionInicial = new byte[] { 2, 2, 2, 2 };
+            var producto = await CrearProductoAsync(
+                categoria.Id,
+                "Remera Consignada",
+                precio: 4000m,
+                stockDisponible: 1,
+                activo: true,
+                rowVersion: versionInicial,
+                proveedoraId: proveedora.Id,
+                porcentajeConsignante: 50m);
+
+            // Act
+            var devuelta = await _adminCatalogoServicio.MarcarComoDevueltaAsync(producto.Id, versionInicial);
+
+            // Assert
+            Assert.Equal(nameof(EstadoPrenda.Devuelta), devuelta.Estado);
+            Assert.False(devuelta.Activo);
+            Assert.Equal(0, devuelta.StockDisponible);
+
+            var catalogoRepo = new CatalogoRepositorio(Context);
+            var activosPublicos = await catalogoRepo.ListarProductosActivosAsync();
+            Assert.DoesNotContain(activosPublicos, p => p.Id == producto.Id);
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() =>
+                _adminCatalogoServicio.ActivarProductoAsync(producto.Id, devuelta.RowVersion));
         }
     }
 }

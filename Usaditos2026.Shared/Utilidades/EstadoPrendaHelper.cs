@@ -13,6 +13,7 @@ namespace Usaditos2026.Shared.Utilidades
                 EstadoPrenda.ComoNueva => "Como nueva",
                 EstadoPrenda.MuyBueno => "Muy buen estado",
                 EstadoPrenda.Bueno => "Buen estado",
+                EstadoPrenda.Devuelta => "Devuelta a proveedora",
                 _ => throw new ArgumentOutOfRangeException(nameof(estado), estado, "El estado de la prenda es inválido.")
             };
         }

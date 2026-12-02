@@ -519,3 +519,32 @@
 .nav-admin-link:active {
     transform: scale(0.97);
 }
+
+/* Enlace a página pública de Consignación */
+.nav-consignacion-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.8rem;
+    border-radius: 12px;
+    background-color: #FFFAEE;
+    border: 1px solid var(--border-soft);
+    color: var(--text-main);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, color 0.15s ease-in-out;
+    min-height: 40px;
+}
+
+.nav-consignacion-link svg {
+    color: var(--brand-primary);
+    flex-shrink: 0;
+}
+
+.nav-consignacion-link:hover {
+    background-color: var(--brand-primary-soft);
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+    text-decoration: none;
+}

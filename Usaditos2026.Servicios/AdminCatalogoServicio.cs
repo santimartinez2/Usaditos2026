@@ -17,17 +17,20 @@ namespace Usaditos2026.Servicios
     public class AdminCatalogoServicio : IAdminCatalogoServicio
     {
         private readonly IAdminCatalogoRepositorio _adminCatalogoRepositorio;
+        private readonly IProveedoraRepositorio _proveedoraRepositorio;
         private readonly IAlmacenImagenes _almacenImagenes;
         private readonly ImagenesOpciones _imagenesOpciones;
         private readonly ILogger<AdminCatalogoServicio> _logger;
 
         public AdminCatalogoServicio(
             IAdminCatalogoRepositorio adminCatalogoRepositorio,
+            IProveedoraRepositorio proveedoraRepositorio,
             IAlmacenImagenes almacenImagenes,
             IOptions<ImagenesOpciones> imagenesOpciones,
             ILogger<AdminCatalogoServicio> logger)
         {
             _adminCatalogoRepositorio = adminCatalogoRepositorio;
+            _proveedoraRepositorio = proveedoraRepositorio;
             _almacenImagenes = almacenImagenes;
             _imagenesOpciones = imagenesOpciones.Value;
             _logger = logger;
@@ -42,12 +45,14 @@ namespace Usaditos2026.Servicios
         public async Task<CategoriaDto> CrearCategoriaAsync(CrearCategoriaRequest request)
         {
             var nombre = ValidarNombreCategoria(request.Nombre);
+            var porcentaje = ValidarPorcentajeConsignante(request.PorcentajeConsignante);
             await ValidarCategoriaDuplicadaAsync(nombre);
 
             var categoria = new Categoria
             {
                 Nombre = nombre,
-                Descripcion = request.Descripcion?.Trim() ?? string.Empty
+                Descripcion = request.Descripcion?.Trim() ?? string.Empty,
+                PorcentajeConsignante = porcentaje
             };
 
             await _adminCatalogoRepositorio.AgregarCategoriaAsync(categoria);
@@ -62,10 +67,12 @@ namespace Usaditos2026.Servicios
                 ?? throw new KeyNotFoundException("La categoría no existe.");
 
             var nombre = ValidarNombreCategoria(request.Nombre);
+            var porcentaje = ValidarPorcentajeConsignante(request.PorcentajeConsignante);
             await ValidarCategoriaDuplicadaAsync(nombre, id);
 
             categoria.Nombre = nombre;
             categoria.Descripcion = request.Descripcion?.Trim() ?? string.Empty;
+            categoria.PorcentajeConsignante = porcentaje;
 
             await _adminCatalogoRepositorio.GuardarCambiosAsync();
 
@@ -104,20 +111,24 @@ namespace Usaditos2026.Servicios
             var datos = ValidarDatosProducto(
                 request.Nombre, request.Descripcion, request.Precio, request.StockDisponible, request.CategoriaId,
                 request.Talle, request.Estado, request.Observaciones);
-            await ValidarCategoriaExisteAsync(datos.CategoriaId);
+            var categoria = await ObtenerCategoriaExistenteAsync(datos.CategoriaId);
+            var consignacion = await ResolverConsignacionAsync(request.ProveedoraId, request.PorcentajeConsignante, categoria);
 
+            var esDevuelta = datos.Estado == EstadoPrenda.Devuelta;
             var producto = new Producto
             {
                 Nombre = datos.Nombre,
                 Descripcion = datos.Descripcion,
                 Precio = datos.Precio,
-                StockDisponible = datos.Stock,
+                StockDisponible = esDevuelta ? 0 : datos.Stock,
                 Talle = datos.Talle,
                 Estado = datos.Estado,
                 Observaciones = datos.Observaciones,
                 FechaAlta = DateTime.UtcNow,
                 CategoriaId = datos.CategoriaId,
-                Activo = true
+                ProveedoraId = consignacion.ProveedoraId,
+                PorcentajeConsignante = consignacion.PorcentajeConsignante,
+                Activo = !esDevuelta
             };
 
             await _adminCatalogoRepositorio.AgregarProductoAsync(producto);
@@ -135,17 +146,23 @@ namespace Usaditos2026.Servicios
             var datos = ValidarDatosProducto(
                 request.Nombre, request.Descripcion, request.Precio, request.StockDisponible, request.CategoriaId,
                 request.Talle, request.Estado, request.Observaciones);
-            await ValidarCategoriaExisteAsync(datos.CategoriaId);
+            var categoria = await ObtenerCategoriaExistenteAsync(datos.CategoriaId);
+            var consignacion = await ResolverConsignacionAsync(request.ProveedoraId, request.PorcentajeConsignante, categoria);
             ValidarRowVersion(request.RowVersion);
 
+            var esDevuelta = datos.Estado == EstadoPrenda.Devuelta;
             producto.Nombre = datos.Nombre;
             producto.Descripcion = datos.Descripcion;
             producto.Precio = datos.Precio;
-            producto.StockDisponible = datos.Stock;
+            producto.StockDisponible = esDevuelta ? 0 : datos.Stock;
             producto.Talle = datos.Talle;
             producto.Estado = datos.Estado;
             producto.Observaciones = datos.Observaciones;
             producto.CategoriaId = datos.CategoriaId;
+            producto.ProveedoraId = consignacion.ProveedoraId;
+            producto.PorcentajeConsignante = consignacion.PorcentajeConsignante;
+            if (esDevuelta)
+                producto.Activo = false;
 
             await _adminCatalogoRepositorio.EstablecerRowVersionOriginalAsync(producto, request.RowVersion);
             await GuardarConConcurrenciaAsync();
@@ -171,8 +188,29 @@ namespace Usaditos2026.Servicios
             var producto = await _adminCatalogoRepositorio.ObtenerProductoParaEdicionAsync(id)
                 ?? throw new KeyNotFoundException("El producto no existe.");
 
+            if (producto.Estado == EstadoPrenda.Devuelta)
+                throw new InvalidOperationException(
+                    "No se puede activar una prenda que figura como devuelta a su proveedora. Cambiá primero su estado si volvió a ingresar.");
+
             ValidarRowVersion(rowVersion);
             producto.Activo = true;
+
+            await _adminCatalogoRepositorio.EstablecerRowVersionOriginalAsync(producto, rowVersion);
+            await GuardarConConcurrenciaAsync();
+
+            var actualizado = await _adminCatalogoRepositorio.ObtenerProductoAsync(id);
+            return MapearAProductoAdminDto(actualizado!);
+        }
+
+        public async Task<ProductoAdminDto> MarcarComoDevueltaAsync(int id, byte[] rowVersion)
+        {
+            var producto = await _adminCatalogoRepositorio.ObtenerProductoParaEdicionAsync(id)
+                ?? throw new KeyNotFoundException("El producto no existe.");
+
+            ValidarRowVersion(rowVersion);
+            producto.Estado = EstadoPrenda.Devuelta;
+            producto.Activo = false;
+            producto.StockDisponible = 0;
 
             await _adminCatalogoRepositorio.EstablecerRowVersionOriginalAsync(producto, rowVersion);
             await GuardarConConcurrenciaAsync();
@@ -295,10 +333,42 @@ namespace Usaditos2026.Servicios
                 throw new CategoriaDuplicadaException($"Ya existe una categoría con el nombre '{nombre}'.");
         }
 
-        private async Task ValidarCategoriaExisteAsync(int categoriaId)
+        private async Task<Categoria> ObtenerCategoriaExistenteAsync(int categoriaId)
         {
-            if (await _adminCatalogoRepositorio.ObtenerCategoriaPorIdAsync(categoriaId) is null)
-                throw new KeyNotFoundException("La categoría no existe.");
+            return await _adminCatalogoRepositorio.ObtenerCategoriaPorIdAsync(categoriaId)
+                ?? throw new KeyNotFoundException("La categoría no existe.");
+        }
+
+        private async Task<(int? ProveedoraId, decimal? PorcentajeConsignante)> ResolverConsignacionAsync(
+            int? proveedoraId,
+            decimal? porcentajeSolicitado,
+            Categoria categoria)
+        {
+            if (!proveedoraId.HasValue)
+                return (null, null);
+
+            if (proveedoraId.Value <= 0)
+                throw new ArgumentException("La proveedora seleccionada es inválida.");
+
+            var proveedora = await _proveedoraRepositorio.ObtenerPorIdAsync(proveedoraId.Value)
+                ?? throw new KeyNotFoundException("La proveedora seleccionada no existe.");
+
+            // Snapshot del porcentaje en la prenda: toma la excepción indicada o el default de la categoría.
+            var porcentaje = porcentajeSolicitado ?? categoria.PorcentajeConsignante;
+            porcentaje = ValidarPorcentajeConsignante(porcentaje);
+
+            return (proveedora.Id, porcentaje);
+        }
+
+        private static decimal ValidarPorcentajeConsignante(decimal porcentaje)
+        {
+            if (porcentaje < ConsignacionConstantes.PorcentajeMinimo ||
+                porcentaje > ConsignacionConstantes.PorcentajeMaximo)
+            {
+                throw new ArgumentException("El porcentaje de consignación debe estar entre 0 y 100.");
+            }
+
+            return Math.Round(porcentaje, 2, MidpointRounding.AwayFromZero);
         }
 
         private static (string Nombre, string Descripcion, decimal Precio, int Stock, int CategoriaId,
@@ -374,7 +444,8 @@ namespace Usaditos2026.Servicios
             {
                 Id = categoria.Id,
                 Nombre = categoria.Nombre,
-                Descripcion = categoria.Descripcion ?? string.Empty
+                Descripcion = categoria.Descripcion ?? string.Empty,
+                PorcentajeConsignante = categoria.PorcentajeConsignante
             };
         }
 
@@ -396,6 +467,10 @@ namespace Usaditos2026.Servicios
                 Observaciones = producto.Observaciones,
                 FechaAlta = DateTime.SpecifyKind(producto.FechaAlta, DateTimeKind.Utc),
                 NombreCategoria = producto.Categoria?.Nombre ?? string.Empty,
+                ProveedoraId = producto.ProveedoraId,
+                NumeroProveedora = producto.Proveedora?.NumeroProveedora,
+                NombreProveedora = producto.Proveedora?.NombreCompleto,
+                PorcentajeConsignante = producto.PorcentajeConsignante,
                 RowVersion = producto.RowVersion ?? Array.Empty<byte>()
             };
         }

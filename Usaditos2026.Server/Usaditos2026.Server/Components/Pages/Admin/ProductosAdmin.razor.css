@@ -267,6 +267,42 @@
     color: #383D41;
 }
 
+.badge-estado-prenda.estado-devuelta {
+    background-color: #FCE8E6;
+    color: #9C2F27;
+}
+
+.badge-proveedora {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background-color: #FFF3CD;
+    color: #14342B;
+    border: 1px solid #F2D98D;
+    white-space: nowrap;
+}
+
+.badge-stock-propio {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.55rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    background-color: #FAF8F2;
+    color: var(--text-muted);
+    border: 1px solid var(--border-soft);
+}
+
+.btn-action-devolver:hover {
+    color: #14342B;
+    background-color: #FFD23F;
+    border-color: #E5B922;
+}
+
 /* Precio */
 .prod-precio {
     font-size: 1.05rem;

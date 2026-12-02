@@ -113,6 +113,32 @@
     margin: 0;
 }
 
+.footer-links {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.875rem;
+}
+
+.footer-link {
+    color: var(--text-muted);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.footer-link:hover {
+    color: var(--brand-primary);
+    text-decoration: underline;
+}
+
+.footer-link-highlight {
+    color: var(--brand-primary);
+}
+
+.footer-sep {
+    color: var(--border-soft);
+}
+
 .footer-meta {
     font-size: 0.8125rem;
     color: var(--text-muted);

@@ -18,6 +18,10 @@ namespace Usaditos2026.Shared.DTOs
         public string? Observaciones { get; set; }
         public DateTime FechaAlta { get; set; }
         public string NombreCategoria { get; set; } = string.Empty;
+        public int? ProveedoraId { get; set; }
+        public string? NumeroProveedora { get; set; }
+        public string? NombreProveedora { get; set; }
+        public decimal? PorcentajeConsignante { get; set; }
         public byte[] RowVersion { get; set; } = Array.Empty<byte>();
     }
 }

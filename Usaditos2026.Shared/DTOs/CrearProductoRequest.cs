@@ -18,5 +18,7 @@ namespace Usaditos2026.Shared.DTOs
         public string Talle { get; set; } = string.Empty;
         public EstadoPrenda? Estado { get; set; }
         public string? Observaciones { get; set; }
+        public int? ProveedoraId { get; set; }
+        public decimal? PorcentajeConsignante { get; set; }
     }
 }
