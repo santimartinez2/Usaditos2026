@@ -1,0 +1,146 @@
+.marca-logo-circular {
+    display: block;
+    flex-shrink: 0;
+    filter: drop-shadow(0 6px 14px rgba(11, 122, 94, 0.22));
+    transition: transform 0.25s ease;
+}
+
+.svg-wordmark-top {
+    font-family: var(--font-display, 'Fredoka', sans-serif);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.svg-wordmark-sub {
+    font-family: var(--font-display, 'Fredoka', sans-serif);
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+
+.marca-horizontal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    line-height: 1;
+    user-select: none;
+}
+
+.marca-isotipo-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.22s ease;
+}
+
+.marca-isotipo-svg {
+    display: block;
+    filter: drop-shadow(0 2px 6px rgba(11, 122, 94, 0.22));
+}
+
+.marca-wordmark {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.08rem;
+}
+
+.marca-linea-principal {
+    display: flex;
+    align-items: baseline;
+}
+
+.marca-usaditos {
+    font-family: var(--font-display, 'Fredoka', sans-serif);
+    font-size: 1.24rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: #0B7A5E;
+}
+
+.marca-linea-secundaria {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.marca-hernando {
+    font-family: var(--font-display, 'Fredoka', sans-serif);
+    font-size: 0.94rem;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+    line-height: 1.05;
+    color: #E06B22;
+}
+
+.marca-destello {
+    flex-shrink: 0;
+    margin-left: 0.05rem;
+}
+
+.marca-etiqueta-sep {
+    font-size: 0.72rem;
+    opacity: 0.55;
+}
+
+.marca-etiqueta {
+    font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+}
+
+/* Tema oscuro (Admin Sidebar / Auth Panel) */
+.marca-horizontal.tema-oscuro .marca-usaditos {
+    color: #FFFAEE;
+}
+
+.marca-horizontal.tema-oscuro .marca-hernando {
+    color: #FFD23F;
+}
+
+.marca-horizontal.tema-oscuro .marca-etiqueta-sep,
+.marca-horizontal.tema-oscuro .marca-etiqueta {
+    color: #A7FFDD;
+}
+
+.marca-horizontal.tema-oscuro .marca-isotipo-svg {
+    filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.28));
+}
+
+/* Variante compacta (móvil) */
+.marca-horizontal.es-compacto {
+    gap: 0.45rem;
+}
+
+.marca-horizontal.es-compacto .marca-usaditos {
+    font-size: 1.02rem;
+}
+
+.marca-horizontal.es-compacto .marca-hernando {
+    font-size: 0.8rem;
+}
+
+@media (max-width: 420px) {
+    .marca-horizontal:not(.es-compacto) {
+        gap: 0.45rem;
+    }
+
+    .marca-horizontal:not(.es-compacto) .marca-isotipo-svg {
+        width: 36px;
+        height: 36px;
+    }
+
+    .marca-horizontal:not(.es-compacto) .marca-usaditos {
+        font-size: 1.05rem;
+    }
+
+    .marca-horizontal:not(.es-compacto) .marca-hernando {
+        font-size: 0.82rem;
+    }
+}

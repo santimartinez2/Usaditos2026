@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="Usaditos Hernando - Ropa infantil con historia">
+  <defs>
+    <linearGradient id="selvaGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#0E7C7B" />
+      <stop offset="100%" stop-color="#0B7A5E" />
+    </linearGradient>
+    <radialGradient id="selvaGlow" cx="30%" cy="22%" r="65%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Base circular verde esmeralda -->
+  <circle cx="100" cy="100" r="96" fill="url(#selvaGrad)" />
+  <circle cx="100" cy="100" r="96" fill="url(#selvaGlow)" />
+
+  <!-- Anillo artesanal punteado sutil -->
+  <circle cx="100" cy="100" r="88" fill="none" stroke="#FFFAEE" stroke-opacity="0.28" stroke-width="1.5" stroke-dasharray="4 4.5" />
+
+  <!-- Destellos y estrellitas en amarillo sol y naranja cálido -->
+  <!-- Estrella 4 puntas amarilla (arriba derecha) -->
+  <path d="M144 40 L146.4 47.6 L154 50 L146.4 52.4 L144 60 L141.6 52.4 L134 50 L141.6 47.6 Z" fill="#FFD23F" />
+  <!-- Estrella 4 puntas naranja (arriba izquierda) -->
+  <path d="M55 48 L56.8 53.2 L62 55 L56.8 56.8 L55 62 L53.2 56.8 L48 55 L53.2 53.2 Z" fill="#FF8A3D" />
+  <!-- Pequeños destellos circulares -->
+  <circle cx="157" cy="68" r="3" fill="#FF8A3D" />
+  <circle cx="43" cy="72" r="2.6" fill="#FFD23F" />
+  <circle cx="129" cy="34" r="2.2" fill="#FFD23F" opacity="0.85" />
+
+  <!-- Percha minimalista de trazo redondeado en crema (#FFFAEE) -->
+  <g fill="none" stroke="#FFFAEE" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Gancho superior -->
+    <path d="M92 47 C92 39.5 98 35.5 104 38.5 C108.5 40.8 108.2 46.5 103.5 49.5 L100 52 L100 58" />
+    <!-- Hombros y barra horizontal redondeada -->
+    <path d="M100 58 L54 85.5 C50 87.8 51.6 93.5 56.2 93.5 L143.8 93.5 C148.4 93.5 150 87.8 146 85.5 Z" />
+  </g>
+
+  <!-- Marca tipográfica -->
+  <text x="100" y="131"
+        text-anchor="middle"
+        fill="#FFFAEE"
+        font-family="'Fredoka', 'Nunito', 'Trebuchet MS', 'Segoe UI', sans-serif"
+        font-size="30"
+        font-weight="700"
+        letter-spacing="1.6">USADITOS</text>
+
+  <!-- Hernando con H mayúscula obligatoria -->
+  <text x="100" y="158"
+        text-anchor="middle"
+        fill="#FFD23F"
+        font-family="'Fredoka', 'Nunito', 'Trebuchet MS', 'Segoe UI', sans-serif"
+        font-size="22"
+        font-weight="600"
+        letter-spacing="0.4">Hernando</text>
+
+  <!-- Acento inferior lúdico -->
+  <circle cx="88" cy="173" r="2.2" fill="#FF8A3D" opacity="0.8" />
+  <circle cx="100" cy="173" r="3" fill="#FF8A3D" />
+  <circle cx="112" cy="173" r="2.2" fill="#FF8A3D" opacity="0.8" />
+</svg>

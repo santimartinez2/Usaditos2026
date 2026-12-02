@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="favSelva" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#0E7C7B" />
+      <stop offset="100%" stop-color="#0B7A5E" />
+    </linearGradient>
+  </defs>
+
+  <!-- Fondo circular verde esmeralda -->
+  <circle cx="32" cy="32" r="30" fill="url(#favSelva)" />
+
+  <!-- Destello amarillo sol arriba derecha y punto naranja arriba izquierda -->
+  <path d="M47 11 L48.8 15.8 L53.6 17.6 L48.8 19.4 L47 24.2 L45.2 19.4 L40.4 17.6 L45.2 15.8 Z" fill="#FFD23F" />
+  <circle cx="16.5" cy="19.5" r="3.2" fill="#FF8A3D" />
+
+  <!-- Percha de trazo grueso y redondeado para máxima nitidez en 16x16 y 32x32 -->
+  <g fill="none" stroke="#FFFAEE" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M27.5 21 C27.5 16.4 31.2 14 34.8 16 C37.2 17.4 37.2 21 34.2 23 L32 24.5 L32 28" />
+    <path d="M32 28 L12.5 41.2 C10.4 42.6 11.4 46 14 46 L50 46 C52.6 46 53.6 42.6 51.5 41.2 Z" />
+  </g>
+</svg>

@@ -406,20 +406,22 @@
 }
 
 .chip-talle {
-    background-color: #F0ECE1;
+    background-color: #F4EFE2;
     color: var(--text-main);
+    border: 1px solid rgba(20, 52, 43, 0.12);
     font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.2rem 0.65rem;
+    font-weight: 700;
+    padding: 0.24rem 0.68rem;
     border-radius: 9999px;
 }
 
 .chip-estado {
     background-color: var(--brand-primary-soft);
-    color: var(--brand-primary);
+    color: #075E44;
+    border: 1px solid rgba(11, 122, 94, 0.2);
     font-size: 0.75rem;
     font-weight: 700;
-    padding: 0.2rem 0.65rem;
+    padding: 0.24rem 0.68rem;
     border-radius: 9999px;
 }
 
@@ -694,6 +696,10 @@
 .btn-continuar-pedido:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(11, 122, 94, 0.35);
+}
+
+.btn-continuar-pedido:active {
+    transform: scale(0.98);
 }
 
 /* Caja de información local */

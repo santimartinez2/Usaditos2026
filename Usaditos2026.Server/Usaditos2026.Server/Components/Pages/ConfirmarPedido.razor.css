@@ -1069,8 +1069,11 @@
 }
 
 .financial-total-amount {
+    font-family: var(--font-sans) !important;
+    font-variant-numeric: tabular-nums;
     font-size: 1.85rem;
     font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--brand-primary);
     line-height: 1;
 }
@@ -1101,7 +1104,7 @@
 }
 
 .btn-confirmar-pedido:active:not(:disabled) {
-    transform: translateY(0);
+    transform: scale(0.98);
 }
 
 .summary-tranquilidad-box {

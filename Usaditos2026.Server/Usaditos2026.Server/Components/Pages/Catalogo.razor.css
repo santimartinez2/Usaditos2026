@@ -159,6 +159,10 @@
     transform: translateY(-2px);
 }
 
+.btn-hero-cta:active {
+    transform: scale(0.98);
+}
+
 .hero-info-item {
     display: flex;
     align-items: center;
@@ -269,6 +273,23 @@
     font-size: 0.75rem;
     font-weight: 700;
     color: var(--brand-primary);
+}
+
+.hero-brand-seal {
+    position: absolute;
+    top: -1rem;
+    left: -1.35rem;
+    z-index: 4;
+    padding: 3px;
+    border-radius: 50%;
+    background-color: #FFFAEE;
+    box-shadow: 0 10px 24px rgba(20, 52, 43, 0.25);
+    transform: rotate(-6deg);
+    transition: transform 0.28s ease;
+}
+
+.visual-wrapper:hover .hero-brand-seal {
+    transform: rotate(0deg) scale(1.04);
 }
 
 /* ==========================================================================
@@ -516,20 +537,26 @@
    ========================================================================== */
 .grilla-productos {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+@media (min-width: 576px) {
+    .grilla-productos {
+        gap: 1rem;
+    }
 }
 
 @media (min-width: 768px) {
     .grilla-productos {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 1.25rem;
     }
 }
 
 @media (min-width: 1024px) {
     .grilla-productos {
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 1.5rem;
     }
 }
@@ -537,19 +564,19 @@
 .card-producto {
     background-color: var(--bg-surface);
     border: 1px solid var(--border-soft);
-    border-radius: 16px;
+    border-radius: 18px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
     box-shadow: var(--shadow-sm);
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.22s ease;
 }
 
 @media (prefers-reduced-motion: no-preference) {
     .card-producto:hover {
-        transform: translateY(-3px);
-        box-shadow: var(--shadow-md);
-        border-color: #D6CCA9;
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-card-hover);
+        border-color: #D5CAA6;
     }
 }
 
@@ -572,12 +599,12 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.4s ease;
+    transition: transform 0.3s ease;
 }
 
 @media (prefers-reduced-motion: no-preference) {
     .card-producto:hover .card-producto-img {
-        transform: scale(1.04);
+        transform: scale(1.03);
     }
 }
 
@@ -598,43 +625,47 @@
     position: absolute;
     top: 0.65rem;
     left: 0.65rem;
+    right: 0.65rem;
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem;
+    gap: 0.38rem;
     z-index: 2;
 }
 
 .chip-badge {
-    font-size: 0.7rem;
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
     font-weight: 700;
-    padding: 0.25rem 0.55rem;
+    letter-spacing: 0.015em;
+    padding: 0.28rem 0.62rem;
     border-radius: 9999px;
-    line-height: 1.1;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    line-height: 1.15;
+    box-shadow: 0 2px 6px rgba(20, 52, 43, 0.1);
 }
 
 .chip-talle {
-    background-color: rgba(255, 255, 255, 0.92);
+    background-color: rgba(255, 250, 238, 0.95);
     backdrop-filter: blur(4px);
     color: var(--text-main);
-    border: 1px solid var(--border-soft);
+    border: 1px solid rgba(20, 52, 43, 0.14);
 }
 
 .chip-estado {
-    background-color: var(--brand-primary-soft);
-    color: var(--brand-primary);
+    background-color: #D6F2E7;
+    color: #075E44;
+    border: 1px solid rgba(11, 122, 94, 0.22);
 }
 
 .chip-stock-unica {
-    background-color: rgba(254, 243, 199, 0.95);
-    color: #92400e;
-    border: 1px solid rgba(253, 230, 138, 0.8);
+    background-color: #FFD23F;
+    color: #14342B;
+    border: 1px solid rgba(20, 52, 43, 0.12);
 }
 
 .chip-stock-escaso {
-    background-color: rgba(255, 237, 213, 0.95);
-    color: #9a3412;
-    border: 1px solid rgba(254, 215, 170, 0.8);
+    background-color: #FFE4D1;
+    color: #14342B;
+    border: 1px solid rgba(255, 138, 61, 0.4);
 }
 
 /* Estado Sin Stock */
@@ -740,9 +771,11 @@
 }
 
 .producto-precio {
-    font-family: var(--font-heading);
-    font-size: 1.15rem;
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    font-size: 1.18rem;
     font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--text-main);
 }
 
@@ -760,6 +793,10 @@
     align-items: center;
     justify-content: center;
     gap: 0.35rem;
+}
+
+.btn-agregar:active {
+    transform: scale(0.98);
 }
 
 .btn-vendido {
@@ -1052,18 +1089,27 @@
    ========================================================================== */
 .cart-toast {
     position: fixed;
-    bottom: 1.5rem;
-    right: 1.5rem;
+    bottom: 1.25rem;
+    right: 1.25rem;
     z-index: 1050;
     background-color: var(--text-main);
     color: #FFFFFF;
-    padding: 0.75rem 1.25rem;
+    padding: 0.8rem 1.2rem;
     border-radius: 14px;
-    box-shadow: 0 10px 25px rgba(20, 52, 43, 0.25);
+    box-shadow: 0 12px 28px rgba(20, 52, 43, 0.25);
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    animation: slideUp 0.3s ease-out;
+    max-width: calc(100vw - 2rem);
+    animation: fadeInUp 250ms ease-out both;
+}
+
+@media (max-width: 576px) {
+    .cart-toast {
+        left: 1rem;
+        right: 1rem;
+        bottom: 1rem;
+    }
 }
 
 @keyframes slideUp {
