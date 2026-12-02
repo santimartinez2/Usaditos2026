@@ -42,7 +42,9 @@ namespace Usaditos2026.Repositorio
 
         public async Task<Producto?> ObtenerProductoAsync(int productoId)
         {
-            return await _context.Productos.FirstOrDefaultAsync(p => p.Id == productoId);
+            return await _context.Productos
+                .Include(p => p.Categoria)
+                .FirstOrDefaultAsync(p => p.Id == productoId);
         }
 
         public async Task<ItemCarrito?> ObtenerItemAsync(int carritoId, int productoId)

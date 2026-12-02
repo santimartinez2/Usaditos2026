@@ -1,0 +1,580 @@
+@page "/admin/liquidaciones"
+@rendermode InteractiveServer
+@attribute [Authorize(Policy = AutorizacionConstantes.PoliticaSoloAdmin)]
+@layout AdminLayout
+@using System.Globalization
+@using Microsoft.JSInterop
+@using Usaditos2026.Servicios.Interfaces
+@using Usaditos2026.Shared.Constantes
+@using Usaditos2026.Shared.DTOs
+@using Usaditos2026.Shared.Excepciones
+@using Usaditos2026.Shared.Utilidades
+@inject ILiquidacionServicio LiquidacionServicio
+@inject IProveedoraServicio ProveedoraServicio
+@inject ITiendaServicio TiendaServicio
+@inject IJSRuntime JS
+
+<PageTitle>Liquidaciones Mensuales · Panel de Administración | Usaditos Hernando</PageTitle>
+
+<div class="admin-liquidaciones-page">
+    <!-- Encabezado editorial -->
+    <header class="page-header mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+            <div>
+                <div class="d-inline-flex align-items-center gap-2 px-2.5 py-1 rounded-pill header-badge mb-2">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <span>Liquidaciones del 1 al 10 • Consignación</span>
+                </div>
+                <h1 class="page-title font-serif">Liquidaciones Mensuales</h1>
+                <p class="page-subtitle text-muted mb-0">
+                    Revisá las prendas vendidas de cada proveedora, transferí a su Alias y registrá cada pago sin riesgo de duplicados.
+                </p>
+            </div>
+
+            <!-- Selector de Mes y Año -->
+            <div class="periodo-selector d-flex align-items-end gap-2">
+                <div>
+                    <label for="liq-mes" class="form-label mb-1">Mes</label>
+                    <select id="liq-mes" class="form-select" @bind="_mesSeleccionado" @bind:after="CargarResumenAsync">
+                        @for (int m = 1; m <= 12; m++)
+                        {
+                            <option value="@m">@NombreMes(m)</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label for="liq-anio" class="form-label mb-1">Año</label>
+                    <select id="liq-anio" class="form-select" @bind="_anioSeleccionado" @bind:after="CargarResumenAsync">
+                        @foreach (var anio in _aniosDisponibles)
+                        {
+                            <option value="@anio">@anio</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Alertas -->
+    @if (!string.IsNullOrWhiteSpace(_mensajeError))
+    {
+        <div class="alert alert-danger d-flex align-items-center justify-content-between p-3 rounded-3 mb-4 shadow-sm" role="alert">
+            <span>@_mensajeError</span>
+            <button type="button" class="btn-close" aria-label="Cerrar" @onclick="() => _mensajeError = null"></button>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(_mensajeExito))
+    {
+        <div class="alert alert-success d-flex align-items-center justify-content-between p-3 rounded-3 mb-4 shadow-sm" role="alert">
+            <span>@_mensajeExito</span>
+            <button type="button" class="btn-close" aria-label="Cerrar" @onclick="() => _mensajeExito = null"></button>
+        </div>
+    }
+
+    <!-- Tarjetas KPI superiores -->
+    <section class="row g-3 mb-4" aria-label="Resumen financiero del período">
+        <div class="col-12 col-md-4">
+            <div class="kpi-card kpi-pendiente p-4">
+                <span class="kpi-label">Total pendiente a liquidar</span>
+                <div class="kpi-value font-serif">@TotalPendienteMes.ToString("C", _culturaAr)</div>
+                <span class="kpi-sub">
+                    @_resumenMensual.Sum(r => r.CantidadPrendasPendientes) prenda(s) por transferir en @NombreMes(_mesSeleccionado) @_anioSeleccionado
+                </span>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="kpi-card kpi-liquidado p-4">
+                <span class="kpi-label">Total ya liquidado en el mes</span>
+                <div class="kpi-value font-serif text-primary">@TotalLiquidadoMes.ToString("C", _culturaAr)</div>
+                <span class="kpi-sub">
+                    @_resumenMensual.Sum(r => r.CantidadPrendasLiquidadas) prenda(s) ya pagadas
+                </span>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="kpi-card p-4">
+                <span class="kpi-label">Proveedoras con ventas</span>
+                <div class="kpi-value font-serif">@_resumenMensual.Count</div>
+                <span class="kpi-sub">
+                    @_resumenMensual.Count(r => r.TienePendiente) con saldo pendiente de pago
+                </span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Listado por Proveedora del Mes -->
+    <section class="mb-5" aria-label="Detalle por proveedora">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 font-serif text-main m-0">
+                Ventas de @NombreMes(_mesSeleccionado) @_anioSeleccionado
+            </h2>
+            <span class="small text-muted">Solo se incluyen pedidos válidos y pagados (excluye cancelados y prendas devueltas).</span>
+        </div>
+
+        @if (_cargandoResumen)
+        {
+            <div class="section-card p-5 text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Cargando liquidaciones...</span>
+                </div>
+                <p class="text-muted mt-2 mb-0">Calculando liquidaciones del período...</p>
+            </div>
+        }
+        else if (_resumenMensual.Count == 0)
+        {
+            <div class="section-card p-5 text-center">
+                <h3 class="h5 font-serif text-main mb-1">Sin ventas en consignación en este período</h3>
+                <p class="text-muted small mb-0">
+                    No se registraron ventas pagadas de prendas en consignación durante @NombreMes(_mesSeleccionado) de @_anioSeleccionado.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-3">
+                @foreach (var item in _resumenMensual)
+                {
+                    var expandido = _expandidos.Contains(item.ProveedoraId);
+                    var montoMensaje = item.TienePendiente ? item.MontoPendiente : item.MontoLiquidado;
+                    var prendasMensaje = item.TienePendiente ? item.CantidadPrendasPendientes : item.CantidadPrendasLiquidadas;
+                    var textoWa = item.TienePendiente
+                        ? $"Hola {item.NombreCompleto}! Desde Usaditos Hernando te avisamos que ya tenemos lista tu liquidación de {NombreMes(_mesSeleccionado)} {_anioSeleccionado} por {prendasMensaje} prenda(s) vendida(s): {montoMensaje.ToString("C", _culturaAr)}. En breve transferimos al alias {item.Alias}."
+                        : $"Hola {item.NombreCompleto}! Desde Usaditos Hernando te avisamos que ya te transferimos {montoMensaje.ToString("C", _culturaAr)} al alias {item.Alias} por tu liquidación de {NombreMes(_mesSeleccionado)} {_anioSeleccionado} ({prendasMensaje} prenda(s) vendida(s)). ¡Gracias por confiar en nosotros!";
+                    var enlaceWa = WhatsAppHelper.ConstruirEnlace(item.WhatsApp, textoWa);
+
+                    <article class="prov-liq-card">
+                        <div class="p-3 p-md-4">
+                            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+                                <!-- Identidad + Alias -->
+                                <div class="d-flex flex-column gap-1.5">
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <span class="tag-etiqueta">#@item.NumeroProveedora</span>
+                                        <h3 class="h5 font-serif text-main m-0">@item.NombreCompleto</h3>
+                                        @if (item.EstaLiquidado)
+                                        {
+                                            <span class="badge-estado-liq liq-pagado">Liquidado</span>
+                                        }
+                                        else if (item.MontoLiquidado > 0)
+                                        {
+                                            <span class="badge-estado-liq liq-parcial">Pendiente parcial</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge-estado-liq liq-pendiente">Pendiente</span>
+                                        }
+                                    </div>
+
+                                    <div class="d-flex flex-wrap align-items-center gap-2 small">
+                                        <span class="text-muted">Alias:</span>
+                                        <code class="alias-code">@item.Alias</code>
+                                        <button type="button"
+                                                class="btn btn-copy-alias"
+                                                @onclick="() => CopiarAliasAsync(item.ProveedoraId, item.Alias)">
+                                            @(_aliasCopiadoId == item.ProveedoraId ? "Copiado ✓" : "Copiar alias")
+                                        </button>
+                                        <span class="text-muted ms-1">· @item.CantidadPrendasTotal prenda(s) vendida(s)</span>
+                                    </div>
+                                </div>
+
+                                <!-- Montos + Acciones -->
+                                <div class="d-flex flex-wrap align-items-center gap-3 w-100 w-lg-auto justify-content-between justify-content-lg-end">
+                                    <div class="text-start text-lg-end">
+                                        @if (item.TienePendiente)
+                                        {
+                                            <div class="small text-muted">A transferir</div>
+                                            <div class="monto-destacado font-serif">@item.MontoPendiente.ToString("C", _culturaAr)</div>
+                                            @if (item.MontoLiquidado > 0)
+                                            {
+                                                <div class="small text-primary">Ya liquidado: @item.MontoLiquidado.ToString("C", _culturaAr)</div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <div class="small text-muted">Total transferido</div>
+                                            <div class="monto-destacado font-serif text-primary">@item.MontoLiquidado.ToString("C", _culturaAr)</div>
+                                        }
+                                    </div>
+
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <button type="button"
+                                                class="btn btn-outline-secondary btn-sm px-3"
+                                                @onclick="() => AlternarExpandido(item.ProveedoraId)">
+                                            @(expandido ? "Ocultar detalle" : $"Ver prendas ({item.Items.Count})")
+                                        </button>
+
+                                        @if (!string.IsNullOrWhiteSpace(enlaceWa))
+                                        {
+                                            <a href="@enlaceWa"
+                                               target="_blank"
+                                               rel="noopener noreferrer"
+                                               class="btn btn-outline-primary btn-sm px-3 d-inline-flex align-items-center gap-1.5">
+                                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                                                </svg>
+                                                <span>Avisar por WhatsApp</span>
+                                            </a>
+                                        }
+
+                                        @if (item.TienePendiente)
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-primary btn-sm px-3"
+                                                    @onclick="() => AbrirModalLiquidar(item)">
+                                                Marcar como liquidado
+                                            </button>
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Detalle desplegable de prendas vendidas -->
+                        @if (expandido)
+                        {
+                            <div class="detalle-items-wrap border-top border-soft">
+                                <div class="table-responsive">
+                                    <table class="table table-sm detalle-table mb-0 align-middle">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Pedido</th>
+                                                <th scope="col">Fecha</th>
+                                                <th scope="col">Prenda</th>
+                                                <th scope="col" class="text-center">Cant.</th>
+                                                <th scope="col" class="text-end">Precio venta</th>
+                                                <th scope="col" class="text-center">% aplicado</th>
+                                                <th scope="col" class="text-end">Ganancia proveedora</th>
+                                                <th scope="col" class="text-center">Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var det in item.Items)
+                                            {
+                                                var fechaLocal = FechaHelper.UtcALocal(det.FechaPedido, _tiendaInfo.ZonaHoraria);
+                                                <tr>
+                                                    <td>
+                                                        <a href="/admin/pedidos/@det.PedidoId" class="fw-semibold">#@det.PedidoId</a>
+                                                    </td>
+                                                    <td class="small text-muted">@fechaLocal.ToString("dd/MM/yyyy HH:mm")</td>
+                                                    <td class="fw-semibold text-main">@det.NombreProducto</td>
+                                                    <td class="text-center">@det.Cantidad</td>
+                                                    <td class="text-end">@det.Subtotal.ToString("C", _culturaAr)</td>
+                                                    <td class="text-center">
+                                                        <span class="badge-pct">@det.PorcentajeConsignanteAplicado.ToString("0.##")%</span>
+                                                    </td>
+                                                    <td class="text-end fw-bold text-primary">@det.MontoProveedora.ToString("C", _culturaAr)</td>
+                                                    <td class="text-center">
+                                                        @if (det.EstaLiquidado)
+                                                        {
+                                                            <span class="badge-item-estado pagado">Liquidado (#@det.LiquidacionConsignacionId)</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge-item-estado pendiente">Pendiente</span>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        }
+                    </article>
+                }
+            </div>
+        }
+    </section>
+
+    <!-- Historial de Liquidaciones Pagadas -->
+    <section aria-label="Historial de liquidaciones pagadas">
+        <div class="section-card overflow-hidden">
+            <div class="p-3 p-md-4 border-bottom border-soft d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3">
+                <div>
+                    <h2 class="h4 font-serif text-main m-0">Historial de Liquidaciones Pagadas</h2>
+                    <span class="small text-muted">Registro histórico inmutable de transferencias realizadas.</span>
+                </div>
+
+                <div style="min-width: 240px;">
+                    <label for="filtro-hist-prov" class="visually-hidden">Filtrar historial por proveedora</label>
+                    <select id="filtro-hist-prov" class="form-select form-select-sm" @bind="_filtroHistorialProveedoraId" @bind:after="CargarHistorialAsync">
+                        <option value="0">Todas las proveedoras</option>
+                        @foreach (var prov in _proveedoras)
+                        {
+                            <option value="@prov.Id">#@prov.NumeroProveedora - @prov.NombreCompleto</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            @if (_cargandoHistorial)
+            {
+                <div class="p-4 text-center text-muted">Cargando historial...</div>
+            }
+            else if (_historial.Count == 0)
+            {
+                <div class="p-4 text-center text-muted small">
+                    Aún no hay liquidaciones pagadas registradas para el filtro seleccionado.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table historial-table mb-0 align-middle">
+                        <thead>
+                            <tr>
+                                <th scope="col">Fecha de pago</th>
+                                <th scope="col">Período</th>
+                                <th scope="col">Proveedora</th>
+                                <th scope="col" class="text-center">Prendas</th>
+                                <th scope="col" class="text-end">Monto transferido</th>
+                                <th scope="col">Observaciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var h in _historial)
+                            {
+                                var fechaPagoLocal = FechaHelper.UtcALocal(h.FechaPago, _tiendaInfo.ZonaHoraria);
+                                <tr>
+                                    <td class="small text-muted">@fechaPagoLocal.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td class="fw-semibold">@NombreMes(h.Mes) @h.Anio</td>
+                                    <td>
+                                        <span class="tag-etiqueta-sm me-1">#@h.NumeroProveedora</span>
+                                        <span class="fw-semibold text-main">@h.NombreProveedora</span>
+                                    </td>
+                                    <td class="text-center">@h.CantidadPrendas</td>
+                                    <td class="text-end fw-bold font-serif text-primary">@h.MontoTotal.ToString("C", _culturaAr)</td>
+                                    <td class="small text-muted">@(string.IsNullOrWhiteSpace(h.Observaciones) ? "—" : h.Observaciones)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+</div>
+
+<!-- Modal de confirmación: Registrar liquidación pagada -->
+@if (_proveedoraALiquidar != null)
+{
+    <div class="modal-backdrop fade show" style="z-index: 1050;"></div>
+    <div class="modal fade show d-block" tabindex="-1" style="z-index: 1055;" role="dialog">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-bottom border-soft px-4 py-3">
+                    <h3 class="h5 font-serif text-main m-0">Confirmar liquidación pagada</h3>
+                    <button type="button" class="btn-close" aria-label="Cerrar" @onclick="() => _proveedoraALiquidar = null"></button>
+                </div>
+                <div class="modal-body p-4 d-flex flex-column gap-3">
+                    <div class="confirm-box p-3 rounded-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small text-muted">Proveedora</span>
+                            <strong class="text-main">#@_proveedoraALiquidar.NumeroProveedora · @_proveedoraALiquidar.NombreCompleto</strong>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small text-muted">Alias bancario</span>
+                            <code>@_proveedoraALiquidar.Alias</code>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small text-muted">Período</span>
+                            <span>@NombreMes(_mesSeleccionado) @_anioSeleccionado (@_proveedoraALiquidar.CantidadPrendasPendientes prenda/s)</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center pt-2 mt-2 border-top border-soft">
+                            <span class="fw-semibold text-main">Monto total a liquidar</span>
+                            <strong class="font-serif fs-4 text-primary">@_proveedoraALiquidar.MontoPendiente.ToString("C", _culturaAr)</strong>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="liq-obs" class="form-label">Observaciones (opcional)</label>
+                        <textarea id="liq-obs"
+                                  class="form-control"
+                                  rows="2"
+                                  maxlength="500"
+                                  placeholder="Ej. Transferencia enviada por Mercado Pago, comprobante #1234..."
+                                  @bind="_observacionesLiquidacion"></textarea>
+                    </div>
+
+                    <p class="small text-muted m-0">
+                        Al confirmar, las @_proveedoraALiquidar.CantidadPrendasPendientes prenda(s) vendida(s) quedarán vinculadas a esta liquidación y no podrán volver a liquidarse.
+                    </p>
+                </div>
+                <div class="modal-footer border-top border-soft px-4 py-3">
+                    <button type="button" class="btn btn-outline-secondary" @onclick="() => _proveedoraALiquidar = null">Cancelar</button>
+                    <button type="button" class="btn btn-primary" disabled="@_registrando" @onclick="ConfirmarRegistrarLiquidacionAsync">
+                        @(_registrando ? "Registrando..." : "Confirmar pago realizado")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private TiendaInfoDto _tiendaInfo = new();
+    private List<ProveedoraDto> _proveedoras = new();
+    private List<ResumenLiquidacionProveedoraDto> _resumenMensual = new();
+    private List<LiquidacionHistorialDto> _historial = new();
+    private HashSet<int> _expandidos = new();
+
+    private int _mesSeleccionado;
+    private int _anioSeleccionado;
+    private List<int> _aniosDisponibles = new();
+    private int _filtroHistorialProveedoraId = 0;
+
+    private bool _cargandoResumen = true;
+    private bool _cargandoHistorial = true;
+    private bool _registrando;
+    private int? _aliasCopiadoId;
+
+    private ResumenLiquidacionProveedoraDto? _proveedoraALiquidar;
+    private string? _observacionesLiquidacion;
+
+    private string? _mensajeError;
+    private string? _mensajeExito;
+
+    private readonly CultureInfo _culturaAr = CultureInfo.GetCultureInfo("es-AR");
+
+    private decimal TotalPendienteMes => _resumenMensual.Sum(r => r.MontoPendiente);
+    private decimal TotalLiquidadoMes => _resumenMensual.Sum(r => r.MontoLiquidado);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _tiendaInfo = TiendaServicio.ObtenerInfo();
+
+        // Por defecto seleccionamos el mes anterior al actual (se liquida del 1 al 10 del mes siguiente)
+        var hoyLocal = FechaHelper.UtcALocal(DateTime.UtcNow, _tiendaInfo.ZonaHoraria);
+        var mesAnterior = hoyLocal.AddMonths(-1);
+        _mesSeleccionado = mesAnterior.Month;
+        _anioSeleccionado = mesAnterior.Year;
+
+        for (int a = hoyLocal.Year + 1; a >= 2024; a--)
+        {
+            _aniosDisponibles.Add(a);
+        }
+
+        try
+        {
+            _proveedoras = await ProveedoraServicio.ListarAsync();
+        }
+        catch
+        {
+            _proveedoras = new();
+        }
+
+        await CargarResumenAsync();
+        await CargarHistorialAsync();
+    }
+
+    private async Task CargarResumenAsync()
+    {
+        _cargandoResumen = true;
+        _mensajeError = null;
+
+        try
+        {
+            _resumenMensual = await LiquidacionServicio.ObtenerResumenMensualAsync(_anioSeleccionado, _mesSeleccionado);
+        }
+        catch (Exception ex)
+        {
+            _mensajeError = $"Error al cargar el resumen mensual: {ex.Message}";
+        }
+        finally
+        {
+            _cargandoResumen = false;
+        }
+    }
+
+    private async Task CargarHistorialAsync()
+    {
+        _cargandoHistorial = true;
+
+        try
+        {
+            int? provId = _filtroHistorialProveedoraId > 0 ? _filtroHistorialProveedoraId : null;
+            _historial = await LiquidacionServicio.ObtenerHistorialAsync(provId);
+        }
+        catch (Exception ex)
+        {
+            _mensajeError = $"Error al cargar el historial de liquidaciones: {ex.Message}";
+        }
+        finally
+        {
+            _cargandoHistorial = false;
+        }
+    }
+
+    private void AlternarExpandido(int proveedoraId)
+    {
+        if (!_expandidos.Add(proveedoraId))
+            _expandidos.Remove(proveedoraId);
+    }
+
+    private void AbrirModalLiquidar(ResumenLiquidacionProveedoraDto resumen)
+    {
+        _proveedoraALiquidar = resumen;
+        _observacionesLiquidacion = null;
+        _mensajeError = null;
+        _mensajeExito = null;
+    }
+
+    private async Task ConfirmarRegistrarLiquidacionAsync()
+    {
+        if (_proveedoraALiquidar is null) return;
+
+        _registrando = true;
+        _mensajeError = null;
+        _mensajeExito = null;
+
+        try
+        {
+            var dto = new RegistrarLiquidacionDto
+            {
+                ProveedoraId = _proveedoraALiquidar.ProveedoraId,
+                Anio = _anioSeleccionado,
+                Mes = _mesSeleccionado,
+                Observaciones = _observacionesLiquidacion
+            };
+
+            var registrada = await LiquidacionServicio.RegistrarPagoAsync(dto);
+            _mensajeExito = $"Se registró la liquidación #{registrada.Id} para #{registrada.NumeroProveedora} ({registrada.NombreProveedora}) por {registrada.MontoTotal.ToString("C", _culturaAr)}.";
+            _proveedoraALiquidar = null;
+
+            await CargarResumenAsync();
+            await CargarHistorialAsync();
+        }
+        catch (LiquidacionInvalidaException ex)
+        {
+            _mensajeError = ex.Message;
+            _proveedoraALiquidar = null;
+        }
+        catch (Exception ex)
+        {
+            _mensajeError = $"No se pudo registrar la liquidación: {ex.Message}";
+            _proveedoraALiquidar = null;
+        }
+        finally
+        {
+            _registrando = false;
+        }
+    }
+
+    private async Task CopiarAliasAsync(int proveedoraId, string alias)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", alias);
+            _aliasCopiadoId = proveedoraId;
+        }
+        catch
+        {
+        }
+    }
+
+    private string NombreMes(int mes)
+    {
+        var nombre = _culturaAr.DateTimeFormat.GetMonthName(mes);
+        return string.IsNullOrEmpty(nombre) ? mes.ToString() : char.ToUpper(nombre[0], _culturaAr) + nombre[1..];
+    }
+}

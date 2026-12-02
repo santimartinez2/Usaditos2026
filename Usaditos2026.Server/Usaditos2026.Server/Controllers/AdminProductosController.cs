@@ -110,6 +110,31 @@ namespace Usaditos2026.Server.Controllers
             {
                 return Conflict(new { mensaje = ex.Message });
             }
+            catch (InvalidOperationException ex)
+            {
+                return Conflict(new { mensaje = ex.Message });
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { mensaje = ex.Message });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { mensaje = ex.Message });
+            }
+        }
+
+        [HttpPost("{id:int}/devuelta")]
+        public async Task<ActionResult<ProductoAdminDto>> MarcarComoDevuelta(int id, [FromBody] CambiarEstadoProductoRequest request)
+        {
+            try
+            {
+                return Ok(await _adminCatalogoServicio.MarcarComoDevueltaAsync(id, request.RowVersion));
+            }
+            catch (ProductoModificadoException ex)
+            {
+                return Conflict(new { mensaje = ex.Message });
+            }
             catch (KeyNotFoundException ex)
             {
                 return NotFound(new { mensaje = ex.Message });

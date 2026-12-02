@@ -40,6 +40,16 @@
     color: var(--text-muted);
 }
 
+.badge-estado-header.devuelta {
+    background-color: #FCE8E6;
+    color: #9C2F27;
+}
+
+.consignacion-preview-box {
+    background-color: #FAF8F2;
+    border: 1px solid var(--border-soft);
+}
+
 .estado-dot {
     width: 6px;
     height: 6px;

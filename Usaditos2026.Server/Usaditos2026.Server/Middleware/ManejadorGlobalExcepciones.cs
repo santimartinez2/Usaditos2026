@@ -94,6 +94,13 @@ namespace Usaditos2026.Server.Middleware
                     "El registro fue modificado por otro usuario, recargá e intentá de nuevo."
                 ),
 
+                // Conflictos de dominio (duplicados, liquidación inválida) -> 409 Conflict
+                ProveedoraDuplicadaException or LiquidacionInvalidaException => (
+                    StatusCodes.Status409Conflict,
+                    "Conflicto de negocio",
+                    exception.Message
+                ),
+
                 // Sin sesión (UnauthorizedAccessException) -> 401 Unauthorized
                 UnauthorizedAccessException => (
                     StatusCodes.Status401Unauthorized,

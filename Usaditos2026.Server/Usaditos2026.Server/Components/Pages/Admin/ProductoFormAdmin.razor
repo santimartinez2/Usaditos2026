@@ -11,6 +11,7 @@
 @using Usaditos2026.Shared.Excepciones
 @using Usaditos2026.Shared.Utilidades
 @inject IAdminCatalogoServicio AdminCatalogoServicio
+@inject IProveedoraServicio ProveedoraServicio
 @inject NavigationManager Navigation
 
 <PageTitle>@(EsEdicion ? "Editar Producto" : "Nuevo Producto") · Panel de Administración | Usaditos Hernando</PageTitle>
@@ -29,10 +30,20 @@
         @if (EsEdicion && _productoCargado != null)
         {
             <div class="d-inline-flex align-items-center gap-2">
-                <span class="badge-estado-header @(_activo ? "activo" : "inactivo")">
-                    <span class="estado-dot"></span>
-                    @(_activo ? "Producto activo en tienda" : "Producto pausado")
-                </span>
+                @if (_estadoPrenda == EstadoPrenda.Devuelta)
+                {
+                    <span class="badge-estado-header devuelta">
+                        <span class="estado-dot"></span>
+                        Devuelta a proveedora
+                    </span>
+                }
+                else
+                {
+                    <span class="badge-estado-header @(_activo ? "activo" : "inactivo")">
+                        <span class="estado-dot"></span>
+                        @(_activo ? "Producto activo en tienda" : "Producto pausado")
+                    </span>
+                }
             </div>
         }
     </div>
@@ -280,17 +291,31 @@
 
                     @if (EsEdicion)
                     {
-                        <button type="button"
-                                class="btn btn-outline-secondary w-100 py-2 d-inline-flex justify-content-center align-items-center gap-2"
-                                disabled="@_guardando"
-                                @onclick="AlternarEstadoDirectoAsync">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                <circle cx="12" cy="12" r="10"></circle>
-                                <line x1="10" y1="15" x2="10" y2="9"></line>
-                                <line x1="14" y1="15" x2="14" y2="9"></line>
-                            </svg>
-                            <span>@(_activo ? "Pausar / Desactivar producto" : "Reactivar producto")</span>
-                        </button>
+                        @if (_estadoPrenda != EstadoPrenda.Devuelta)
+                        {
+                            <button type="button"
+                                    class="btn btn-outline-secondary w-100 py-2 d-inline-flex justify-content-center align-items-center gap-2"
+                                    disabled="@_guardando"
+                                    @onclick="AlternarEstadoDirectoAsync">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <line x1="10" y1="15" x2="10" y2="9"></line>
+                                    <line x1="14" y1="15" x2="14" y2="9"></line>
+                                </svg>
+                                <span>@(_activo ? "Pausar / Desactivar producto" : "Reactivar producto")</span>
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-warning text-dark w-100 py-2 d-inline-flex justify-content-center align-items-center gap-2"
+                                    disabled="@_guardando"
+                                    @onclick="() => _mostrarModalDevolver = true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <polyline points="9 14 4 9 9 4"></polyline>
+                                    <path d="M20 20v-7a4 4 0 0 0-4-4H4"></path>
+                                </svg>
+                                <span>Marcar como devuelta a proveedora</span>
+                            </button>
+                        }
                     }
                 </div>
             </div>
@@ -346,11 +371,12 @@
                             </label>
                             <select id="prod-categoria"
                                     class="form-select @(_categoriaId <= 0 && _validado ? "is-invalid" : "")"
-                                    @bind="_categoriaId">
+                                    value="@_categoriaId"
+                                    @onchange="AlCambiarCategoria">
                                 <option value="0">Seleccioná una categoría...</option>
                                 @foreach (var cat in _categorias)
                                 {
-                                    <option value="@cat.Id">@cat.Nombre</option>
+                                    <option value="@cat.Id">@cat.Nombre (Consignación @cat.PorcentajeConsignante.ToString("0.##")%)</option>
                                 }
                             </select>
                             @if (_categoriaId <= 0 && _validado)
@@ -373,7 +399,8 @@
                                            min="0.01"
                                            class="form-control @(_precio <= 0 && _validado ? "is-invalid" : "")"
                                            placeholder="4500.00"
-                                           @bind="_precio" />
+                                           @bind="_precio"
+                                           @bind:event="oninput" />
                                     @if (_precio <= 0 && _validado)
                                     {
                                         <div class="invalid-feedback">El precio debe ser mayor a 0.</div>
@@ -461,10 +488,184 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Card: Consignación y Proveedora -->
+                <div class="form-card p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom border-soft">
+                        <div class="d-flex align-items-center gap-2">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary" aria-hidden="true">
+                                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                                <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                            </svg>
+                            <h2 class="card-section-title font-serif m-0">Consignación (opcional)</h2>
+                        </div>
+                        <button type="button"
+                                class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+                                @onclick="AbrirModalAltaRapidaProveedora">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span>Alta rápida proveedora</span>
+                        </button>
+                    </div>
+
+                    <div class="d-flex flex-column gap-3">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-12 col-sm-5">
+                                <label for="buscar-proveedora-form" class="form-label">Filtrar proveedora</label>
+                                <input id="buscar-proveedora-form"
+                                       type="text"
+                                       class="form-control"
+                                       placeholder="N° etiqueta o nombre..."
+                                       @bind="_filtroProveedora"
+                                       @bind:event="oninput" />
+                            </div>
+                            <div class="col-12 col-sm-7">
+                                <label for="prod-proveedora" class="form-label">Proveedora (Consignación)</label>
+                                <select id="prod-proveedora"
+                                        class="form-select"
+                                        value="@(_proveedoraId?.ToString() ?? string.Empty)"
+                                        @onchange="AlCambiarProveedora">
+                                    <option value="">Stock propio de la tienda</option>
+                                    @foreach (var prov in ProveedorasFiltradas)
+                                    {
+                                        <option value="@prov.Id">#@prov.NumeroProveedora - @prov.NombreCompleto @(!prov.Activa ? "(Inactiva)" : "")</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        @if (_proveedoraId.HasValue)
+                        {
+                            <div class="row g-3 align-items-end">
+                                <div class="col-12 col-sm-5">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <label for="prod-porcentaje-consignacion" class="form-label mb-0">
+                                            % para la proveedora
+                                        </label>
+                                        <button type="button"
+                                                class="btn btn-link btn-sm p-0 text-decoration-none"
+                                                style="min-height: auto; font-size: 0.75rem;"
+                                                @onclick="RestablecerPorcentajeCategoria">
+                                            Usar % categoría (@ObtenerPorcentajeCategoriaActual().ToString("0.##")%)
+                                        </button>
+                                    </div>
+                                    <div class="input-group">
+                                        <input id="prod-porcentaje-consignacion"
+                                               type="number"
+                                               step="0.5"
+                                               min="0"
+                                               max="100"
+                                               class="form-control"
+                                               @bind="_porcentajeConsignante"
+                                               @bind:event="oninput" />
+                                        <span class="input-group-text">%</span>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 col-sm-7">
+                                    <div class="consignacion-preview-box p-3 rounded-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="small text-muted">Gana la proveedora (@((_porcentajeConsignante ?? 0m).ToString("0.##"))%)</span>
+                                            <strong class="font-serif text-primary fs-5">@CalcularGananciaProveedora().ToString("C", _culturaAr)</strong>
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="small text-muted">Comisión Usaditos (@((100m - (_porcentajeConsignante ?? 0m)).ToString("0.##"))%)</span>
+                                            <span class="fw-semibold text-main">@CalcularComisionTienda().ToString("C", _culturaAr)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="small text-muted m-0">
+                                Esta prenda figurará como <strong>stock propio</strong> de Usaditos Hernando y no generará liquidación a proveedoras.
+                            </p>
+                        }
+                    </div>
+                </div>
             </div>
         </div>
     }
 </div>
+
+<!-- Modal: Confirmar marcar como devuelta -->
+@if (_mostrarModalDevolver)
+{
+    <div class="modal-backdrop fade show" style="z-index: 1050;"></div>
+    <div class="modal fade show d-block" tabindex="-1" style="z-index: 1055;" role="dialog">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4 p-2">
+                <div class="modal-body p-4 text-center">
+                    <h3 class="h5 font-serif text-main mb-2">¿Marcar prenda como devuelta?</h3>
+                    <p class="text-muted small mb-4">
+                        La prenda <strong>“@_nombre”</strong> pasará a estado <strong>Devuelta a proveedora</strong>, se ocultará del catálogo público, su stock quedará en 0 y se excluirá de futuras liquidaciones.
+                    </p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-outline-secondary px-4" @onclick="() => _mostrarModalDevolver = false">
+                            Cancelar
+                        </button>
+                        <button type="button" class="btn btn-primary px-4" disabled="@_guardando" @onclick="ConfirmarMarcarDevueltaAsync">
+                            Confirmar devolución
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Modal: Alta rápida de proveedora -->
+@if (_mostrarModalProveedora)
+{
+    <div class="modal-backdrop fade show" style="z-index: 1050;"></div>
+    <div class="modal fade show d-block" tabindex="-1" style="z-index: 1055;" role="dialog">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-bottom border-soft px-4 py-3">
+                    <h3 class="h5 font-serif text-main m-0">Alta rápida de proveedora</h3>
+                    <button type="button" class="btn-close" aria-label="Cerrar" @onclick="() => _mostrarModalProveedora = false"></button>
+                </div>
+                <div class="modal-body p-4">
+                    @if (!string.IsNullOrWhiteSpace(_errorModalProveedora))
+                    {
+                        <div class="alert alert-danger py-2 px-3 small mb-3">@_errorModalProveedora</div>
+                    }
+                    <div class="d-flex flex-column gap-3">
+                        <div class="row g-2">
+                            <div class="col-5">
+                                <label class="form-label">N° Etiqueta <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" maxlength="20" placeholder="Ej. 14 o P-014" @bind="_nuevaProveedora.NumeroProveedora" />
+                            </div>
+                            <div class="col-7">
+                                <label class="form-label">Nombre y Apellido <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" maxlength="120" placeholder="Ej. Laura Gómez" @bind="_nuevaProveedora.NombreCompleto" />
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-6">
+                                <label class="form-label">WhatsApp <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" maxlength="30" placeholder="Ej. 3534123456" @bind="_nuevaProveedora.WhatsApp" />
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Alias bancario <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" maxlength="100" placeholder="Ej. LAURA.GOMEZ.MP" @bind="_nuevaProveedora.Alias" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top border-soft px-4 py-3">
+                    <button type="button" class="btn btn-outline-secondary" @onclick="() => _mostrarModalProveedora = false">Cancelar</button>
+                    <button type="button" class="btn btn-primary" disabled="@_guardandoProveedora" @onclick="GuardarAltaRapidaProveedoraAsync">
+                        @(_guardandoProveedora ? "Guardando..." : "Crear y seleccionar")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
 
 @code {
     [Parameter]
@@ -477,6 +678,7 @@
 
     private ProductoAdminDto? _productoCargado;
     private List<CategoriaDto> _categorias = new();
+    private List<ProveedoraDto> _proveedoras = new();
     private bool _cargandoInicial = true;
     private bool _guardando = false;
     private bool _validado = false;
@@ -491,7 +693,19 @@
     private EstadoPrenda? _estadoPrenda = EstadoPrenda.MuyBueno;
     private string? _observaciones;
     private bool _activo = true;
+    private int? _proveedoraId;
+    private decimal? _porcentajeConsignante;
+    private string _filtroProveedora = string.Empty;
     private byte[] _rowVersion = Array.Empty<byte>();
+
+    // Modales auxiliares
+    private bool _mostrarModalDevolver;
+    private bool _mostrarModalProveedora;
+    private bool _guardandoProveedora;
+    private string? _errorModalProveedora;
+    private CrearEditarProveedoraDto _nuevaProveedora = new();
+
+    private readonly CultureInfo _culturaAr = CultureInfo.GetCultureInfo("es-AR");
 
     // Manejo de imagen
     private string? _imagenUrl;
@@ -525,6 +739,7 @@
         try
         {
             _categorias = await AdminCatalogoServicio.ObtenerCategoriasAsync();
+            _proveedoras = await ProveedoraServicio.ListarAsync();
 
             if (EsEdicion)
             {
@@ -542,6 +757,9 @@
                 _estadoPrenda = EstadoPrenda.MuyBueno;
                 _observaciones = null;
                 _activo = true;
+                _proveedoraId = null;
+                _porcentajeConsignante = null;
+                _filtroProveedora = string.Empty;
                 _imagenUrl = null;
                 _previewDataUrl = null;
                 _archivoBytes = null;
@@ -593,6 +811,8 @@
         _talle = producto.Talle;
         _observaciones = producto.Observaciones;
         _activo = producto.Activo;
+        _proveedoraId = producto.ProveedoraId;
+        _porcentajeConsignante = producto.PorcentajeConsignante;
         _imagenUrl = producto.ImagenUrl;
         _previewDataUrl = null;
         _archivoBytes = null;
@@ -777,6 +997,8 @@
                     Talle = _talle.Trim(),
                     Estado = _estadoPrenda.Value,
                     Observaciones = string.IsNullOrWhiteSpace(_observaciones) ? null : _observaciones.Trim(),
+                    ProveedoraId = _proveedoraId,
+                    PorcentajeConsignante = _proveedoraId.HasValue ? _porcentajeConsignante : null,
                     RowVersion = _rowVersion
                 };
 
@@ -827,7 +1049,9 @@
                     CategoriaId = _categoriaId,
                     Talle = _talle.Trim(),
                     Estado = _estadoPrenda.Value,
-                    Observaciones = string.IsNullOrWhiteSpace(_observaciones) ? null : _observaciones.Trim()
+                    Observaciones = string.IsNullOrWhiteSpace(_observaciones) ? null : _observaciones.Trim(),
+                    ProveedoraId = _proveedoraId,
+                    PorcentajeConsignante = _proveedoraId.HasValue ? _porcentajeConsignante : null
                 };
 
                 var creado = await AdminCatalogoServicio.CrearProductoAsync(request);
@@ -952,10 +1176,157 @@
         }
     }
 
+    private List<ProveedoraDto> ProveedorasFiltradas
+    {
+        get
+        {
+            var baseLista = _proveedoras
+                .Where(p => p.Activa || p.Id == _proveedoraId);
+
+            if (string.IsNullOrWhiteSpace(_filtroProveedora))
+                return baseLista.ToList();
+
+            var q = _filtroProveedora.Trim().ToLowerInvariant();
+            return baseLista
+                .Where(p =>
+                    p.NumeroProveedora.ToLowerInvariant().Contains(q) ||
+                    p.NombreCompleto.ToLowerInvariant().Contains(q) ||
+                    p.Id == _proveedoraId)
+                .ToList();
+        }
+    }
+
+    private decimal ObtenerPorcentajeCategoriaActual()
+    {
+        return _categorias.FirstOrDefault(c => c.Id == _categoriaId)?.PorcentajeConsignante
+            ?? ConsignacionConstantes.PorcentajeIndumentaria;
+    }
+
+    private void AlCambiarCategoria(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var nuevaCatId))
+        {
+            _categoriaId = nuevaCatId;
+            if (_proveedoraId.HasValue)
+            {
+                _porcentajeConsignante = ObtenerPorcentajeCategoriaActual();
+            }
+        }
+    }
+
+    private void AlCambiarProveedora(ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var provId) && provId > 0)
+        {
+            _proveedoraId = provId;
+            _porcentajeConsignante ??= ObtenerPorcentajeCategoriaActual();
+        }
+        else
+        {
+            _proveedoraId = null;
+            _porcentajeConsignante = null;
+        }
+    }
+
+    private void RestablecerPorcentajeCategoria()
+    {
+        _porcentajeConsignante = ObtenerPorcentajeCategoriaActual();
+    }
+
+    private decimal CalcularGananciaProveedora()
+    {
+        if (_precio <= 0 || !_porcentajeConsignante.HasValue)
+            return 0m;
+
+        var pct = Math.Clamp(_porcentajeConsignante.Value, 0m, 100m);
+        return Math.Round(_precio * (pct / 100m), 2, MidpointRounding.AwayFromZero);
+    }
+
+    private decimal CalcularComisionTienda()
+    {
+        if (_precio <= 0)
+            return 0m;
+
+        return Math.Max(0m, _precio - CalcularGananciaProveedora());
+    }
+
+    private void AbrirModalAltaRapidaProveedora()
+    {
+        _nuevaProveedora = new CrearEditarProveedoraDto { Activa = true };
+        _errorModalProveedora = null;
+        _mostrarModalProveedora = true;
+    }
+
+    private async Task GuardarAltaRapidaProveedoraAsync()
+    {
+        _errorModalProveedora = null;
+        _guardandoProveedora = true;
+        try
+        {
+            var creada = await ProveedoraServicio.CrearAsync(_nuevaProveedora);
+            _proveedoras = await ProveedoraServicio.ListarAsync();
+            _proveedoraId = creada.Id;
+            _porcentajeConsignante ??= ObtenerPorcentajeCategoriaActual();
+            _mostrarModalProveedora = false;
+            _mensajeExito = $"Proveedora #{creada.NumeroProveedora} ({creada.NombreCompleto}) creada y seleccionada.";
+        }
+        catch (Exception ex)
+        {
+            _errorModalProveedora = ex.Message;
+        }
+        finally
+        {
+            _guardandoProveedora = false;
+        }
+    }
+
+    private async Task ConfirmarMarcarDevueltaAsync()
+    {
+        if (!EsEdicion) return;
+
+        _guardando = true;
+        _mensajeError = null;
+        _mensajeExito = null;
+        _errorConcurrencia = false;
+
+        try
+        {
+            var act = await AdminCatalogoServicio.MarcarComoDevueltaAsync(Id!.Value, _rowVersion);
+            _rowVersion = act.RowVersion;
+            _activo = act.Activo;
+            _stockDisponible = act.StockDisponible;
+            _estadoPrenda = EstadoPrenda.Devuelta;
+            _productoCargado = act;
+            _mostrarModalDevolver = false;
+            _mensajeExito = "La prenda fue marcada como devuelta a su proveedora y ocultada del catálogo.";
+        }
+        catch (ProductoModificadoException)
+        {
+            _mostrarModalDevolver = false;
+            _errorConcurrencia = true;
+            _mensajeError = "El producto fue modificado, recargá";
+        }
+        catch (Exception ex) when (EsExcepcionDeNegocio(ex))
+        {
+            _mostrarModalDevolver = false;
+            _mensajeError = ex.Message;
+        }
+        catch (Exception)
+        {
+            _mostrarModalDevolver = false;
+            _mensajeError = "No se pudo marcar como devuelta. Probá de nuevo.";
+        }
+        finally
+        {
+            _guardando = false;
+        }
+    }
+
     private static bool EsExcepcionDeNegocio(Exception ex)
     {
         return ex is ArgumentException
             || ex is KeyNotFoundException
+            || ex is InvalidOperationException
             || (ex.GetType().Namespace?.StartsWith("Usaditos2026.Shared.Excepciones") == true);
     }
 }

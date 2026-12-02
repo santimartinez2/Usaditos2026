@@ -20,6 +20,9 @@ namespace Usaditos2026.BD.Datos.Entity
         public DateTime FechaAlta { get; set; }
         public int CategoriaId { get; set; }
         public Categoria Categoria { get; set; }
+        public int? ProveedoraId { get; set; }
+        public Proveedora? Proveedora { get; set; }
+        public decimal? PorcentajeConsignante { get; set; }
         public ICollection<ItemCarrito> ItemsCarrito { get; set; }
         public ICollection<ItemPedido> ItemsPedido { get; set; }
         [Timestamp]

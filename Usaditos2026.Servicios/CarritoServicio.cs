@@ -1,6 +1,7 @@
 using Usaditos2026.BD.Datos.Entity;
 using Usaditos2026.Repositorio.Interfaces;
 using Usaditos2026.Servicios.Interfaces;
+using Usaditos2026.Shared.Constantes;
 using Usaditos2026.Shared.DTOs;
 using Usaditos2026.Shared.Excepciones;
 
@@ -36,8 +37,7 @@ namespace Usaditos2026.Servicios
             var producto = await _carritoRepositorio.ObtenerProductoAsync(request.ProductoId)
                 ?? throw new KeyNotFoundException("El producto no existe.");
 
-            if (!producto.Activo)
-                
+            if (!producto.Activo || producto.Estado == EstadoPrenda.Devuelta)
                 throw new StockInsuficienteException(
                     $"El producto '{producto.Nombre}' no tiene stock disponible.");
 

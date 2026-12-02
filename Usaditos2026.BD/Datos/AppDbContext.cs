@@ -14,8 +14,10 @@ namespace Usaditos2026.BD.Datos
         public DbSet<Cliente> Clientes { get; set; }
         public DbSet<ItemCarrito> ItemsCarrito { get; set; }
         public DbSet<ItemPedido> ItemsPedido { get; set; }
+        public DbSet<LiquidacionConsignacion> LiquidacionesConsignacion { get; set; }
         public DbSet<Pedido> Pedidos { get; set; }
         public DbSet<Producto> Productos { get; set; }
+        public DbSet<Proveedora> Proveedoras { get; set; }
 
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
         {
@@ -31,6 +33,37 @@ namespace Usaditos2026.BD.Datos
                     .HasDefaultValue(RolConstantes.Cliente);
             });
 
+            modelBuilder.Entity<Categoria>(entity =>
+            {
+                entity.Property(c => c.PorcentajeConsignante)
+                    .HasPrecision(5, 2)
+                    .HasDefaultValue(ConsignacionConstantes.PorcentajeIndumentaria);
+            });
+
+            modelBuilder.Entity<Proveedora>(entity =>
+            {
+                entity.Property(p => p.NumeroProveedora).IsRequired().HasMaxLength(20);
+                entity.HasIndex(p => p.NumeroProveedora).IsUnique();
+                entity.Property(p => p.NombreCompleto).IsRequired().HasMaxLength(120);
+                entity.Property(p => p.WhatsApp).IsRequired().HasMaxLength(30);
+                entity.Property(p => p.Alias).IsRequired().HasMaxLength(100);
+                entity.Property(p => p.Observaciones).HasMaxLength(500);
+                entity.Property(p => p.Activa).HasDefaultValue(true);
+                entity.Property(p => p.FechaAlta).IsRequired();
+            });
+
+            modelBuilder.Entity<LiquidacionConsignacion>(entity =>
+            {
+                entity.Property(l => l.MontoTotal).HasPrecision(18, 2);
+                entity.Property(l => l.Observaciones).HasMaxLength(500);
+                entity.Property(l => l.FechaPago).IsRequired();
+
+                entity.HasOne(l => l.Proveedora)
+                    .WithMany(p => p.Liquidaciones)
+                    .HasForeignKey(l => l.ProveedoraId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
             modelBuilder.Entity<Producto>(entity =>
             {
                 entity.Property(p => p.Nombre).IsRequired().HasMaxLength(200);
@@ -40,6 +73,12 @@ namespace Usaditos2026.BD.Datos
                 entity.Property(p => p.Observaciones).HasMaxLength(300);
                 entity.Property(p => p.FechaAlta).IsRequired();
                 entity.Property(p => p.Precio).HasPrecision(18, 2);
+                entity.Property(p => p.PorcentajeConsignante).HasPrecision(5, 2);
+
+                entity.HasOne(p => p.Proveedora)
+                    .WithMany(pr => pr.Productos)
+                    .HasForeignKey(p => p.ProveedoraId)
+                    .OnDelete(DeleteBehavior.Restrict);
             });
 
             modelBuilder.Entity<ItemCarrito>()
@@ -76,6 +115,8 @@ namespace Usaditos2026.BD.Datos
                 // El nombre y el precio se copian al confirmar: son un snapshot, no un puntero al producto.
                 entity.Property(i => i.NombreProducto).IsRequired().HasMaxLength(200);
                 entity.Property(i => i.PrecioUnitario).HasPrecision(18, 2);
+                entity.Property(i => i.PorcentajeConsignanteAplicado).HasPrecision(5, 2);
+                entity.Property(i => i.MontoProveedora).HasPrecision(18, 2);
 
                 entity.HasOne(i => i.Pedido)
                     .WithMany(p => p.Items)
@@ -85,6 +126,12 @@ namespace Usaditos2026.BD.Datos
                 entity.HasOne(i => i.Producto)
                     .WithMany(p => p.ItemsPedido)
                     .HasForeignKey(i => i.ProductoId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                // Restrict garantiza la integridad histórica de cada liquidación mensual registrada.
+                entity.HasOne(i => i.LiquidacionConsignacion)
+                    .WithMany(l => l.ItemsIncluidos)
+                    .HasForeignKey(i => i.LiquidacionConsignacionId)
                     .OnDelete(DeleteBehavior.Restrict);
             });
         }

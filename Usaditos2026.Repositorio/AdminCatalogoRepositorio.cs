@@ -59,6 +59,7 @@ namespace Usaditos2026.Repositorio
             return await _context.Productos
                 .AsNoTracking()
                 .Include(p => p.Categoria)
+                .Include(p => p.Proveedora)
                 .OrderBy(p => p.Nombre)
                 .ToListAsync();
         }
@@ -68,6 +69,7 @@ namespace Usaditos2026.Repositorio
             return await _context.Productos
                 .AsNoTracking()
                 .Include(p => p.Categoria)
+                .Include(p => p.Proveedora)
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
 
@@ -75,6 +77,7 @@ namespace Usaditos2026.Repositorio
         {
             return await _context.Productos
                 .Include(p => p.Categoria)
+                .Include(p => p.Proveedora)
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
 

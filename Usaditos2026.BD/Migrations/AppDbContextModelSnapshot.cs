@@ -63,6 +63,12 @@ namespace Usaditos2026.BD.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<decimal>("PorcentajeConsignante")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)")
+                        .HasDefaultValue(50m);
+
                     b.HasKey("Id");
 
                     b.ToTable("Categorias");
@@ -147,6 +153,13 @@ namespace Usaditos2026.BD.Migrations
                     b.Property<int>("Cantidad")
                         .HasColumnType("int");
 
+                    b.Property<int?>("LiquidacionConsignacionId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("MontoProveedora")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<string>("NombreProducto")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -154,6 +167,10 @@ namespace Usaditos2026.BD.Migrations
 
                     b.Property<int>("PedidoId")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("PorcentajeConsignanteAplicado")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
 
                     b.Property<decimal>("PrecioUnitario")
                         .HasPrecision(18, 2)
@@ -164,11 +181,51 @@ namespace Usaditos2026.BD.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("LiquidacionConsignacionId");
+
                     b.HasIndex("PedidoId");
 
                     b.HasIndex("ProductoId");
 
                     b.ToTable("ItemsPedido");
+                });
+
+            modelBuilder.Entity("Usaditos2026.BD.Datos.Entity.LiquidacionConsignacion", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Anio")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CantidadPrendas")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("FechaPago")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Mes")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("MontoTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("ProveedoraId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProveedoraId");
+
+                    b.ToTable("LiquidacionesConsignacion");
                 });
 
             modelBuilder.Entity("Usaditos2026.BD.Datos.Entity.Pedido", b =>
@@ -284,9 +341,16 @@ namespace Usaditos2026.BD.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
 
+                    b.Property<decimal?>("PorcentajeConsignante")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("decimal(5,2)");
+
                     b.Property<decimal>("Precio")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("ProveedoraId")
+                        .HasColumnType("int");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -306,7 +370,57 @@ namespace Usaditos2026.BD.Migrations
 
                     b.HasIndex("CategoriaId");
 
+                    b.HasIndex("ProveedoraId");
+
                     b.ToTable("Productos");
+                });
+
+            modelBuilder.Entity("Usaditos2026.BD.Datos.Entity.Proveedora", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Activa")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Alias")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("FechaAlta")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("NombreCompleto")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
+                    b.Property<string>("NumeroProveedora")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Observaciones")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("WhatsApp")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NumeroProveedora")
+                        .IsUnique();
+
+                    b.ToTable("Proveedoras");
                 });
 
             modelBuilder.Entity("Usaditos2026.BD.Datos.Entity.Carrito", b =>
@@ -341,6 +455,11 @@ namespace Usaditos2026.BD.Migrations
 
             modelBuilder.Entity("Usaditos2026.BD.Datos.Entity.ItemPedido", b =>
                 {
+                    b.HasOne("Usaditos2026.BD.Datos.Entity.LiquidacionConsignacion", "LiquidacionConsignacion")
+                        .WithMany("ItemsIncluidos")
+                        .HasForeignKey("LiquidacionConsignacionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Usaditos2026.BD.Datos.Entity.Pedido", "Pedido")
                         .WithMany("Items")
                         .HasForeignKey("PedidoId")
@@ -353,9 +472,22 @@ namespace Usaditos2026.BD.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.Navigation("LiquidacionConsignacion");
+
                     b.Navigation("Pedido");
 
                     b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("Usaditos2026.BD.Datos.Entity.LiquidacionConsignacion", b =>
+                {
+                    b.HasOne("Usaditos2026.BD.Datos.Entity.Proveedora", "Proveedora")
+                        .WithMany("Liquidaciones")
+                        .HasForeignKey("ProveedoraId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Proveedora");
                 });
 
             modelBuilder.Entity("Usaditos2026.BD.Datos.Entity.Pedido", b =>
@@ -377,7 +509,14 @@ namespace Usaditos2026.BD.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("Usaditos2026.BD.Datos.Entity.Proveedora", "Proveedora")
+                        .WithMany("Productos")
+                        .HasForeignKey("ProveedoraId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Categoria");
+
+                    b.Navigation("Proveedora");
                 });
 
             modelBuilder.Entity("Usaditos2026.BD.Datos.Entity.Carrito", b =>
@@ -395,6 +534,11 @@ namespace Usaditos2026.BD.Migrations
                     b.Navigation("Carritos");
                 });
 
+            modelBuilder.Entity("Usaditos2026.BD.Datos.Entity.LiquidacionConsignacion", b =>
+                {
+                    b.Navigation("ItemsIncluidos");
+                });
+
             modelBuilder.Entity("Usaditos2026.BD.Datos.Entity.Pedido", b =>
                 {
                     b.Navigation("Items");
@@ -405,6 +549,13 @@ namespace Usaditos2026.BD.Migrations
                     b.Navigation("ItemsCarrito");
 
                     b.Navigation("ItemsPedido");
+                });
+
+            modelBuilder.Entity("Usaditos2026.BD.Datos.Entity.Proveedora", b =>
+                {
+                    b.Navigation("Liquidaciones");
+
+                    b.Navigation("Productos");
                 });
 #pragma warning restore 612, 618
         }

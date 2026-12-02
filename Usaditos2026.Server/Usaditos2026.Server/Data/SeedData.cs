@@ -14,25 +14,52 @@ namespace Usaditos2026.Server.Data
         public static async Task InicializarAsync(AppDbContext context)
         {
             if (await context.Categorias.AnyAsync())
+            {
+                // Asegurar porcentaje 60% en categorías existentes de accesorios o juguetes si aún tienen el valor por defecto.
+                var categoriasExistentes = await context.Categorias.ToListAsync();
+                var huboCambios = false;
+                foreach (var cat in categoriasExistentes)
+                {
+                    var nombreLower = cat.Nombre.ToLowerInvariant();
+                    if ((nombreLower.Contains("accesorio") || nombreLower.Contains("juguete")) &&
+                        cat.PorcentajeConsignante == ConsignacionConstantes.PorcentajeIndumentaria)
+                    {
+                        cat.PorcentajeConsignante = ConsignacionConstantes.PorcentajeAccesoriosJuguetes;
+                        huboCambios = true;
+                    }
+                }
+                if (huboCambios)
+                    await context.SaveChangesAsync();
+
                 return;
+            }
 
             var remeras = new Categoria
             {
                 Nombre = "Remeras",
-                Descripcion = "Remeras y musculosas para niños"
+                Descripcion = "Remeras y musculosas para niños",
+                PorcentajeConsignante = ConsignacionConstantes.PorcentajeIndumentaria
             };
             var pantalones = new Categoria
             {
                 Nombre = "Pantalones",
-                Descripcion = "Pantalones, shorts y joggers para niños"
+                Descripcion = "Pantalones, shorts y joggers para niños",
+                PorcentajeConsignante = ConsignacionConstantes.PorcentajeIndumentaria
             };
             var abrigos = new Categoria
             {
                 Nombre = "Abrigos",
-                Descripcion = "Camperas, buzos y abrigos para niños"
+                Descripcion = "Camperas, buzos y abrigos para niños",
+                PorcentajeConsignante = ConsignacionConstantes.PorcentajeIndumentaria
+            };
+            var accesoriosJuguetes = new Categoria
+            {
+                Nombre = "Accesorios y Juguetes",
+                Descripcion = "Mochilas, gorros, accesorios y juguetes infantiles",
+                PorcentajeConsignante = ConsignacionConstantes.PorcentajeAccesoriosJuguetes
             };
 
-            context.Categorias.AddRange(remeras, pantalones, abrigos);
+            context.Categorias.AddRange(remeras, pantalones, abrigos, accesoriosJuguetes);
             await context.SaveChangesAsync();
 
             var productos = new List<Producto>

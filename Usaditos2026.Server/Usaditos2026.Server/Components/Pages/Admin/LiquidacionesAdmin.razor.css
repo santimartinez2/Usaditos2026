@@ -1,0 +1,231 @@
+.admin-liquidaciones-page {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.header-badge {
+    background-color: var(--brand-primary-soft);
+    color: var(--brand-primary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.live-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--brand-primary);
+}
+
+.page-title {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--text-main);
+    letter-spacing: -0.02em;
+    margin-bottom: 0.25rem;
+}
+
+.page-subtitle {
+    font-size: 0.95rem;
+    color: var(--text-muted);
+}
+
+.periodo-selector .form-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.kpi-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(20, 52, 43, 0.03);
+    height: 100%;
+}
+
+.kpi-card.kpi-pendiente {
+    border-left: 4px solid var(--brand-accent-orange);
+}
+
+.kpi-card.kpi-liquidado {
+    border-left: 4px solid var(--brand-primary);
+}
+
+.kpi-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+
+.kpi-value {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.2;
+    margin: 0.25rem 0;
+}
+
+.kpi-sub {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.section-card,
+.prov-liq-card {
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    box-shadow: 0 2px 10px rgba(20, 52, 43, 0.03);
+}
+
+.prov-liq-card {
+    overflow: hidden;
+}
+
+.tag-etiqueta {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    background-color: #FFD23F;
+    color: #14342B;
+}
+
+.tag-etiqueta-sm {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    background-color: #FFF3CD;
+    color: #14342B;
+}
+
+.badge-estado-liq {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.badge-estado-liq.liq-pendiente {
+    background-color: #FFE7D6;
+    color: #14342B;
+}
+
+.badge-estado-liq.liq-parcial {
+    background-color: #FFF3CD;
+    color: #14342B;
+}
+
+.badge-estado-liq.liq-pagado {
+    background-color: var(--brand-primary-soft);
+    color: var(--brand-primary);
+}
+
+.alias-code {
+    background-color: #FAF8F2;
+    border: 1px solid var(--border-soft);
+    color: var(--text-main);
+    padding: 0.2rem 0.5rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+}
+
+.btn-copy-alias {
+    min-height: 28px !important;
+    padding: 0.12rem 0.55rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 8px;
+    border: 1px solid var(--border-soft);
+    background-color: #FFFFFF;
+    color: var(--text-main);
+}
+
+.btn-copy-alias:hover {
+    background-color: var(--brand-primary-soft);
+    border-color: var(--brand-primary);
+    color: var(--brand-primary);
+}
+
+.monto-destacado {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.15;
+}
+
+.detalle-items-wrap {
+    background-color: #FAF8F2;
+}
+
+.detalle-table th,
+.historial-table th {
+    font-size: 0.73rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border-soft);
+}
+
+.detalle-table td,
+.historial-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #EFEADF;
+}
+
+.historial-table thead {
+    background-color: #FAF8F2;
+}
+
+.badge-pct {
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background-color: #FFFFFF;
+    border: 1px solid var(--border-soft);
+    color: var(--text-main);
+}
+
+.badge-item-estado {
+    display: inline-block;
+    padding: 0.18rem 0.55rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.badge-item-estado.pendiente {
+    background-color: #FFE7D6;
+    color: #14342B;
+}
+
+.badge-item-estado.pagado {
+    background-color: var(--brand-primary-soft);
+    color: var(--brand-primary);
+}
+
+.confirm-box {
+    background-color: #FAF8F2;
+    border: 1px solid var(--border-soft);
+}
+
+.border-soft {
+    border-color: var(--border-soft) !important;
+}

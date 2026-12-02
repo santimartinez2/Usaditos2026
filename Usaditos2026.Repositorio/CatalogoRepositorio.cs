@@ -21,7 +21,7 @@ namespace Usaditos2026.Repositorio
             return await _context.Productos
                 .AsNoTracking()
                 .Include(p => p.Categoria)
-                .Where(p => p.Activo)
+                .Where(p => p.Activo && p.Estado != EstadoPrenda.Devuelta)
                 .OrderBy(p => p.Nombre)
                 .ToListAsync();
         }
@@ -42,7 +42,7 @@ namespace Usaditos2026.Repositorio
             return await _context.Productos
                 .AsNoTracking()
                 .Include(p => p.Categoria)
-                .FirstOrDefaultAsync(p => p.Activo && p.Id == id);
+                .FirstOrDefaultAsync(p => p.Activo && p.Estado != EstadoPrenda.Devuelta && p.Id == id);
         }
 
         public async Task<List<Producto>> ListarRelacionadosAsync(int id, int categoriaId, int cantidad)
@@ -50,7 +50,7 @@ namespace Usaditos2026.Repositorio
             return await _context.Productos
                 .AsNoTracking()
                 .Include(p => p.Categoria)
-                .Where(p => p.Activo && p.StockDisponible > 0 && p.CategoriaId == categoriaId && p.Id != id)
+                .Where(p => p.Activo && p.Estado != EstadoPrenda.Devuelta && p.StockDisponible > 0 && p.CategoriaId == categoriaId && p.Id != id)
                 .OrderByDescending(p => p.FechaAlta)
                 .ThenByDescending(p => p.Id)
                 .Take(cantidad)
@@ -62,7 +62,7 @@ namespace Usaditos2026.Repositorio
             IQueryable<Producto> query = _context.Productos
                 .AsNoTracking()
                 .Include(p => p.Categoria)
-                .Where(p => p.Activo);
+                .Where(p => p.Activo && p.Estado != EstadoPrenda.Devuelta);
 
             if (filtros.CategoriaId.HasValue)
                 query = query.Where(p => p.CategoriaId == filtros.CategoriaId.Value);
@@ -117,7 +117,7 @@ namespace Usaditos2026.Repositorio
             var datos = await _context.Categorias
                 .AsNoTracking()
                 .GroupJoin(
-                    _context.Productos.Where(p => p.Activo),
+                    _context.Productos.Where(p => p.Activo && p.Estado != EstadoPrenda.Devuelta),
                     categoria => categoria.Id,
                     producto => producto.CategoriaId,
                     (categoria, productos) => new
@@ -135,7 +135,7 @@ namespace Usaditos2026.Repositorio
         {
             var datos = await _context.Productos
                 .AsNoTracking()
-                .Where(p => p.Activo)
+                .Where(p => p.Activo && p.Estado != EstadoPrenda.Devuelta)
                 .GroupBy(p => p.Talle)
                 .Select(grupo => new
                 {
@@ -151,7 +151,7 @@ namespace Usaditos2026.Repositorio
         {
             var datos = await _context.Productos
                 .AsNoTracking()
-                .Where(p => p.Activo)
+                .Where(p => p.Activo && p.Estado != EstadoPrenda.Devuelta)
                 .GroupBy(p => p.Estado)
                 .Select(grupo => new
                 {

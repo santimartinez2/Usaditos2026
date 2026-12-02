@@ -669,6 +669,7 @@
         if (_opcionesFiltro.Estados.Count == 0)
         {
             _opcionesFiltro.Estados = Enum.GetValues<EstadoPrenda>()
+                .Where(e => e != EstadoPrenda.Devuelta)
                 .Select(e => new OpcionFiltroDto { Valor = e.ToString(), Texto = EstadoPrendaHelper.ObtenerTexto(e), Cantidad = 0 })
                 .ToList();
         }

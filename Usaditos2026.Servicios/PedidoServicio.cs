@@ -39,7 +39,7 @@ namespace Usaditos2026.Servicios
                         var producto = await _carritoRepositorio.ObtenerProductoAsync(item.ProductoId)
                             ?? throw new KeyNotFoundException($"El producto con id {item.ProductoId} no existe.");
 
-                        if (!producto.Activo || producto.StockDisponible < item.Cantidad)
+                        if (!producto.Activo || producto.Estado == EstadoPrenda.Devuelta || producto.StockDisponible < item.Cantidad)
                             throw new StockInsuficienteException(
                                 $"No hay stock suficiente de '{producto.Nombre}' para confirmar el pedido.");
 
@@ -58,12 +58,35 @@ namespace Usaditos2026.Servicios
                         MetodoPago = entrega.MetodoPago,
                         EstadoPago = EstadoPago.Pendiente,
                         FechaPago = null,
-                        Items = carrito.Items.Select(item => new ItemPedido
+                        Items = carrito.Items.Select(item =>
                         {
-                            ProductoId = item.ProductoId,
-                            NombreProducto = productosPorId[item.ProductoId].Nombre,
-                            Cantidad = item.Cantidad,
-                            PrecioUnitario = productosPorId[item.ProductoId].Precio
+                            var prod = productosPorId[item.ProductoId];
+                            decimal? porcentajeAplicado = null;
+                            decimal? montoProveedora = null;
+
+                            // Snapshot de comisión para prendas en consignación:
+                            // cambios futuros de porcentaje nunca alteran liquidaciones históricas.
+                            if (prod.ProveedoraId.HasValue)
+                            {
+                                porcentajeAplicado = prod.PorcentajeConsignante
+                                    ?? prod.Categoria?.PorcentajeConsignante
+                                    ?? ConsignacionConstantes.PorcentajeIndumentaria;
+
+                                montoProveedora = Math.Round(
+                                    prod.Precio * item.Cantidad * (porcentajeAplicado.Value / 100m),
+                                    2,
+                                    MidpointRounding.AwayFromZero);
+                            }
+
+                            return new ItemPedido
+                            {
+                                ProductoId = item.ProductoId,
+                                NombreProducto = prod.Nombre,
+                                Cantidad = item.Cantidad,
+                                PrecioUnitario = prod.Precio,
+                                PorcentajeConsignanteAplicado = porcentajeAplicado,
+                                MontoProveedora = montoProveedora
+                            };
                         }).ToList()
                     };
                     pedido.Total = pedido.Items.Sum(i => i.Cantidad * i.PrecioUnitario);
