@@ -9,8 +9,7 @@ namespace Usaditos2026.Shared.Constantes
         public const string TalleUnico = "Talle único";
         public const int LongitudMaxima = 20;
 
-        // El orden de esta lista se usa también para mostrar los filtros.
-        public static readonly IReadOnlyList<string> Valores = new[]
+        public static readonly IReadOnlyList<string> TallesBebes = new[]
         {
             "RN",
             "0-3 meses",
@@ -18,7 +17,11 @@ namespace Usaditos2026.Shared.Constantes
             "6-9 meses",
             "9-12 meses",
             "12-18 meses",
-            "18-24 meses",
+            "18-24 meses"
+        };
+
+        public static readonly IReadOnlyList<string> TallesIndumentaria = new[]
+        {
             "2",
             "3",
             "4",
@@ -29,7 +32,11 @@ namespace Usaditos2026.Shared.Constantes
             "12",
             "14",
             "16",
-            TalleUnico,
+            TalleUnico
+        };
+
+        public static readonly IReadOnlyList<string> TallesCalzado = new[]
+        {
             "Calzado 18",
             "Calzado 19",
             "Calzado 20",
@@ -47,8 +54,19 @@ namespace Usaditos2026.Shared.Constantes
             "Calzado 32",
             "Calzado 33",
             "Calzado 34",
-            "Calzado 35"
+            "Calzado 35",
+            "Calzado 36",
+            "Calzado 37",
+            "Calzado 38",
+            "Calzado 39",
+            "Calzado 40"
         };
+
+        // El orden de esta lista se usa también para mostrar los filtros.
+        public static readonly IReadOnlyList<string> Valores = TallesBebes
+            .Concat(TallesIndumentaria)
+            .Concat(TallesCalzado)
+            .ToArray();
 
         public static bool EsValido(string? talle)
         {

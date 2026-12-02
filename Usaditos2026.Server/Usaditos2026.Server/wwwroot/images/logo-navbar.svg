@@ -25,14 +25,14 @@
   <!-- Texto horizontal USADITOS + Hernando -->
   <text x="60" y="25"
         fill="#0B7A5E"
-        font-family="'Fredoka', 'Nunito', 'Trebuchet MS', 'Segoe UI', sans-serif"
+        font-family="'Outfit', sans-serif"
         font-size="22.5"
         font-weight="700"
         letter-spacing="0.9">USADITOS</text>
 
   <text x="61" y="44"
         fill="#FF8A3D"
-        font-family="'Fredoka', 'Nunito', 'Trebuchet MS', 'Segoe UI', sans-serif"
+        font-family="'Outfit', sans-serif"
         font-size="16.5"
         font-weight="600"
         letter-spacing="0.3">Hernando</text>

@@ -350,7 +350,7 @@
                                         <p class="option-description mb-1">
                                             Cadetería en Hernando o encomienda a toda la provincia.
                                         </p>
-                                        <span class="option-subinfo">El costo se abona al recibir o se suma por transferencia</span>
+                                        <span class="option-subinfo">Pago exclusivo por transferencia bancaria</span>
                                     </div>
                                 </button>
                             </div>
@@ -412,13 +412,30 @@
                         </div>
 
                         <div class="card-body-clean">
+                            @if (_request.TipoEntrega == TipoEntrega.Envio)
+                            {
+                                <div class="aviso-envio-pago mb-3" role="status">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="10"></circle>
+                                        <line x1="12" y1="16" x2="12" y2="12"></line>
+                                        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                                    </svg>
+                                    <span>Para envíos a domicilio el pago se realiza únicamente por transferencia bancaria.</span>
+                                </div>
+                            }
+
                             <div class="options-grid" role="radiogroup" aria-label="Método de pago">
-                                <!-- Tarjeta Pago: Efectivo -->
+                                <!-- Tarjeta Pago: Efectivo (solo habilitada para retiro en local) -->
+                                @{
+                                    var efectivoDeshabilitado = _request.TipoEntrega == TipoEntrega.Envio;
+                                }
                                 <button type="button"
-                                        class="option-card @(_request.MetodoPago == MetodoPago.Efectivo ? "selected" : "")"
+                                        class="option-card @(_request.MetodoPago == MetodoPago.Efectivo ? "selected" : "") @(efectivoDeshabilitado ? "disabled" : "")"
                                         @onclick="() => SeleccionarMetodoPago(MetodoPago.Efectivo)"
+                                        disabled="@efectivoDeshabilitado"
                                         role="radio"
-                                        aria-checked="@(_request.MetodoPago == MetodoPago.Efectivo ? "true" : "false")">
+                                        aria-checked="@(_request.MetodoPago == MetodoPago.Efectivo ? "true" : "false")"
+                                        aria-disabled="@(efectivoDeshabilitado ? "true" : "false")">
                                     <div class="option-card-top">
                                         <div class="option-icon-avatar orange">
                                             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -426,7 +443,7 @@
                                                 <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                                             </svg>
                                         </div>
-                                        <span class="badge-tag neutro">@(_request.TipoEntrega == TipoEntrega.Envio ? "Al recibir" : "Al retirar")</span>
+                                        <span class="badge-tag neutro">@(efectivoDeshabilitado ? "Solo retiro" : "Al retirar")</span>
                                     </div>
                                     <div class="option-card-content">
                                         <div class="d-flex align-items-center justify-content-between mb-1">
@@ -446,7 +463,7 @@
                                             </div>
                                         </div>
                                         <p class="option-description mb-0">
-                                            @(_request.TipoEntrega == TipoEntrega.Envio ? "Abonás en mano al recibir tu paquete." : "Abonás en mano al retirar en el local de Hernando.")
+                                            @(efectivoDeshabilitado ? "Disponible únicamente para retiro en el local de Hernando." : "Abonás en mano al retirar en el local de Hernando.")
                                         </p>
                                     </div>
                                 </button>
@@ -550,7 +567,7 @@
                                     </p>
                                 </div>
                             }
-                            else if (_request.MetodoPago == MetodoPago.Efectivo)
+                            else if (_request.MetodoPago == MetodoPago.Efectivo && _request.TipoEntrega == TipoEntrega.Retiro)
                             {
                                 <div class="efectivo-panel mt-3">
                                     <div class="d-flex align-items-center gap-2 mb-1 text-secondary">
@@ -560,14 +577,7 @@
                                         <span class="panel-box-title">Pago en efectivo</span>
                                     </div>
                                     <p class="efectivo-note mb-0">
-                                        @if (_request.TipoEntrega == TipoEntrega.Envio)
-                                        {
-                                            <span>Abonás en efectivo al recibir tu pedido en tu domicilio.</span>
-                                        }
-                                        else
-                                        {
-                                            <span>Abonás en efectivo al retirar tus prendas en el local de Hernando.</span>
-                                        }
+                                        <span>Abonás en efectivo al retirar tus prendas en el local de Hernando.</span>
                                     </p>
                                 </div>
                             }
@@ -833,10 +843,21 @@
     {
         _request.TipoEntrega = tipo;
         _errorDireccion = null;
+
+        // Envío a domicilio admite únicamente pago por transferencia bancaria
+        if (tipo == TipoEntrega.Envio && _request.MetodoPago == MetodoPago.Efectivo)
+        {
+            _request.MetodoPago = MetodoPago.Transferencia;
+        }
     }
 
     private void SeleccionarMetodoPago(MetodoPago metodo)
     {
+        if (_request.TipoEntrega == TipoEntrega.Envio && metodo == MetodoPago.Efectivo)
+        {
+            return;
+        }
+
         _request.MetodoPago = metodo;
     }
 
@@ -899,6 +920,11 @@
         if (_request.TipoEntrega == TipoEntrega.Envio && string.IsNullOrWhiteSpace(_request.DireccionEnvio))
         {
             _errorDireccion = "La dirección de envío es obligatoria cuando elegís entrega a domicilio.";
+        }
+
+        if (_request.TipoEntrega == TipoEntrega.Envio && _request.MetodoPago == MetodoPago.Efectivo)
+        {
+            _request.MetodoPago = MetodoPago.Transferencia;
         }
 
         if (!string.IsNullOrWhiteSpace(_errorTelefono) || !string.IsNullOrWhiteSpace(_errorDireccion))

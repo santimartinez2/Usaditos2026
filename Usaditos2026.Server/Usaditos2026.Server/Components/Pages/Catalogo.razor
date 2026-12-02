@@ -1,5 +1,6 @@
 @page "/catalogo"
 @rendermode InteractiveServer
+@implements IDisposable
 @using System.Globalization
 @using System.Security.Claims
 @using Usaditos2026.Servicios.Interfaces
@@ -10,6 +11,7 @@
 @inject ICatalogoServicio CatalogoServicio
 @inject ICarritoServicio CarritoServicio
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 <PageTitle>Catálogo | Usaditos Hernando - Ropa infantil con historia</PageTitle>
 
@@ -67,13 +69,13 @@
                 </p>
 
                 <div class="hero-actions">
-                    <a href="#catalogo-section" class="btn btn-hero-cta">
+                    <button type="button" class="btn btn-hero-cta" @onclick="VerNovedadesAsync">
                         <span>Ver novedades</span>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <svg class="cta-arrow-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <line x1="12" y1="5" x2="12" y2="19"></line>
                             <polyline points="19 12 12 19 5 12"></polyline>
                         </svg>
-                    </a>
+                    </button>
                     <div class="hero-info-item">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-accent-yellow" aria-hidden="true">
                             <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
@@ -85,22 +87,104 @@
             </div>
 
             <div class="hero-visual" aria-hidden="true">
-                <div class="visual-wrapper">
-                    <div class="visual-backdrop-orange"></div>
-                    <div class="visual-backdrop-yellow">
-                        <span class="yellow-badge-text">100% Curadas</span>
+                <div class="brand-composition">
+                    <div class="comp-backdrop-orange"></div>
+                    <div class="comp-backdrop-yellow"></div>
+
+                    <!-- Emblema circular oficial de Usaditos Hernando -->
+                    <div class="hero-brand-seal">
+                        <MarcaLogo Variante="circular" Tamano="74" />
                     </div>
-                    <div class="visual-image-card">
-                        <img src="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=700&q=80"
-                             alt="Ropa infantil seleccionada con amor"
-                             class="visual-img" />
-                        <div class="visual-float-badge">
-                            <span class="pulse-dot"></span>
-                            <span class="badge-text">Ingresaron hoy</span>
+
+                    <!-- Micro-badge superior derecho -->
+                    <div class="hero-micro-badge badge-talles">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                            <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                        </svg>
+                        <span>Talles 2 a 16 años</span>
+                    </div>
+
+                    <!-- Tarjeta orgánica tipo etiqueta con perchero ilustrado en SVG -->
+                    <div class="brand-rack-card">
+                        <div class="rack-card-inner">
+                            <div class="rack-card-top">
+                                <span class="rack-card-kicker">Perchero seleccionado</span>
+                                <span class="rack-card-pin">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                    <span>Hernando, Cba</span>
+                                </span>
+                            </div>
+
+                            <!-- Ilustración original de perchero infantil (Paleta Selva) -->
+                            <svg class="rack-illustration-svg" viewBox="0 0 280 154" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <!-- Destellos decorativos de marca -->
+                                <path d="M250 18 L252.2 23.8 L258 26 L252.2 28.2 L250 34 L247.8 28.2 L242 26 L247.8 23.8 Z" fill="#FFD23F" />
+                                <path d="M28 112 L29.6 116.4 L34 118 L29.6 119.6 L28 124 L26.4 119.6 L22 118 L26.4 116.4 Z" fill="#FF8A3D" />
+                                <circle cx="256" cy="122" r="3.5" fill="#0E7C7B" opacity="0.35" />
+                                <circle cx="34" cy="24" r="3" fill="#FFD23F" />
+
+                                <!-- Estructura del perchero minimalista -->
+                                <line x1="20" y1="30" x2="260" y2="30" stroke="#14342B" stroke-width="4.5" stroke-linecap="round" />
+                                <circle cx="20" cy="30" r="4.5" fill="#FF8A3D" />
+                                <circle cx="260" cy="30" r="4.5" fill="#FF8A3D" />
+                                <path d="M34 30 L34 136 C34 140 37 143 41 143 L52 143" stroke="#14342B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28" />
+                                <path d="M246 30 L246 136 C246 140 243 143 239 143 L228 143" stroke="#14342B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.28" />
+
+                                <!-- Prenda 1 (Izquierda): Remera rayada naranja cálido -->
+                                <g>
+                                    <path d="M74 30 C74 23 81 23 81 29 L81 39" stroke="#14342B" stroke-width="2.6" stroke-linecap="round" />
+                                    <path d="M81 39 L61 49 L101 49 Z" stroke="#14342B" stroke-width="2.4" stroke-linejoin="round" fill="none" />
+                                    <path d="M62 49 L46 61 L55 72 L62 67 L62 112 C62 115 64.5 117 67.5 117 L94.5 117 C97.5 117 100 115 100 112 L100 67 L107 72 L116 61 L100 49 L90 49 C88 54 74 54 72 49 Z" fill="#FF8A3D" stroke="#14342B" stroke-width="2.2" stroke-linejoin="round" />
+                                    <line x1="63" y1="76" x2="99" y2="76" stroke="#FFFAEE" stroke-width="3.5" opacity="0.88" />
+                                    <line x1="63" y1="90" x2="99" y2="90" stroke="#FFFAEE" stroke-width="3.5" opacity="0.88" />
+                                    <circle cx="81" cy="64" r="3.5" fill="#FFD23F" />
+                                </g>
+
+                                <!-- Prenda 2 (Centro): Jardinerito selva esmeralda/teal -->
+                                <g>
+                                    <path d="M137 30 C137 22.5 144 22.5 144 29 L144 41" stroke="#14342B" stroke-width="2.6" stroke-linecap="round" />
+                                    <path d="M144 41 L122 52 L166 52 Z" stroke="#14342B" stroke-width="2.4" stroke-linejoin="round" fill="none" />
+                                    <!-- Tirantes -->
+                                    <rect x="128" y="51" width="7" height="17" rx="2" fill="#0E7C7B" stroke="#14342B" stroke-width="2" />
+                                    <rect x="153" y="51" width="7" height="17" rx="2" fill="#0E7C7B" stroke="#14342B" stroke-width="2" />
+                                    <!-- Cuerpo del jardinerito -->
+                                    <path d="M124 64 L164 64 L168 128 C168 131 165.5 133 162.5 133 L150 133 L146 108 L142 108 L138 133 L125.5 133 C122.5 133 120 131 120 128 Z" fill="#0B7A5E" stroke="#14342B" stroke-width="2.2" stroke-linejoin="round" />
+                                    <!-- Botones amarillo sol y bolsillito -->
+                                    <circle cx="131.5" cy="70" r="3" fill="#FFD23F" />
+                                    <circle cx="156.5" cy="70" r="3" fill="#FFD23F" />
+                                    <rect x="135" y="79" width="18" height="14" rx="4" fill="#0E7C7B" stroke="#FFFAEE" stroke-width="1.6" />
+                                </g>
+
+                                <!-- Prenda 3 (Derecha): Saquito amarillo sol -->
+                                <g>
+                                    <path d="M198 30 C198 23 205 23 205 29 L205 39" stroke="#14342B" stroke-width="2.6" stroke-linecap="round" />
+                                    <path d="M205 39 L186 49 L224 49 Z" stroke="#14342B" stroke-width="2.4" stroke-linejoin="round" fill="none" />
+                                    <path d="M187 49 L172 64 L181 73 L187 68 L187 114 C187 117 189.5 119 192.5 119 L217.5 119 C220.5 119 223 117 223 114 L223 68 L229 73 L238 64 L223 49 L213 49 C211 54 199 54 197 49 Z" fill="#FFD23F" stroke="#14342B" stroke-width="2.2" stroke-linejoin="round" />
+                                    <line x1="205" y1="53" x2="205" y2="119" stroke="#14342B" stroke-width="1.8" stroke-dasharray="3 3" opacity="0.55" />
+                                    <circle cx="200" cy="68" r="2.6" fill="#FF8A3D" />
+                                    <circle cx="200" cy="83" r="2.6" fill="#FF8A3D" />
+                                    <circle cx="200" cy="98" r="2.6" fill="#FF8A3D" />
+                                </g>
+
+                                <!-- Sombra suave en la base -->
+                                <ellipse cx="140" cy="145" rx="88" ry="4.5" fill="#14342B" opacity="0.08" />
+                            </svg>
+
+                            <div class="rack-card-footer">
+                                <span class="rack-pill-soft">Revisadas una por una</span>
+                                <span class="rack-pill-soft">Calzado hasta N° 40</span>
+                            </div>
                         </div>
                     </div>
-                    <div class="hero-brand-seal">
-                        <MarcaLogo Variante="circular" Tamano="78" />
+
+                    <!-- Micro-badge inferior derecho -->
+                    <div class="hero-micro-badge badge-consignacion">
+                        <span class="pulse-dot"></span>
+                        <span>50% y 60% consignación</span>
                     </div>
                 </div>
             </div>
@@ -150,7 +234,7 @@
     </section>
 
     <!-- 3. Sección de Catálogo, Filtros y Grilla -->
-    <section id="catalogo-section" class="catalogo-section" aria-label="Explorar prendas">
+    <section id="catalogo-prendas" class="catalogo-section" aria-label="Explorar prendas">
         <!-- Chips horizontales de categorías -->
         <div class="category-chips-scroll" role="toolbar" aria-label="Categorías de prendas">
             <button type="button"
@@ -175,7 +259,7 @@
         </div>
 
         <!-- Barra de herramientas de filtros y orden -->
-        <div class="filters-toolbar">
+        <div class="filters-toolbar @(_destacarNovedades ? "toolbar-novedades-highlight" : "")">
             <!-- Filtros Desktop -->
             <div class="toolbar-left d-none d-md-flex align-items-center gap-3">
                 <!-- Selector de Talle -->
@@ -186,10 +270,27 @@
                             value="@(Talle ?? "")"
                             @onchange="OnTalleCambiado">
                         <option value="">Todos los talles</option>
-                        @foreach (var t in _opcionesFiltro.Talles)
-                        {
-                            <option value="@t.Valor">@t.Texto @(t.Cantidad > 0 ? $"({t.Cantidad})" : "")</option>
-                        }
+                        <optgroup label="Bebés (RN a 24 meses)">
+                            @foreach (var valor in TalleConstantes.TallesBebes)
+                            {
+                                var cant = ObtenerCantidadTalle(valor);
+                                <option value="@valor">@valor @(cant > 0 ? $"({cant})" : "")</option>
+                            }
+                        </optgroup>
+                        <optgroup label="Indumentaria (2 a 16 y único)">
+                            @foreach (var valor in TalleConstantes.TallesIndumentaria)
+                            {
+                                var cant = ObtenerCantidadTalle(valor);
+                                <option value="@valor">@valor @(cant > 0 ? $"({cant})" : "")</option>
+                            }
+                        </optgroup>
+                        <optgroup label="Calzado (N° 18 al 40)">
+                            @foreach (var valor in TalleConstantes.TallesCalzado)
+                            {
+                                var cant = ObtenerCantidadTalle(valor);
+                                <option value="@valor">@valor @(cant > 0 ? $"({cant})" : "")</option>
+                            }
+                        </optgroup>
                     </select>
                 </div>
 
@@ -253,7 +354,15 @@
             </div>
 
             <!-- Toolbar Right: Contador destacado y Selector de Orden -->
-            <div class="toolbar-right d-flex align-items-center justify-content-between justify-content-md-end gap-3 flex-grow-1 flex-md-grow-0">
+            <div class="toolbar-right d-flex align-items-center justify-content-between justify-content-md-end gap-3 flex-grow-1 flex-md-grow-0 flex-wrap">
+                @if (_destacarNovedades)
+                {
+                    <span class="badge-recien-ingresadas" role="status" aria-live="polite">
+                        <span class="recien-sparkle" aria-hidden="true">✦</span>
+                        <span>Recién ingresadas</span>
+                    </span>
+                }
+
                 <!-- Contador de prendas -->
                 <div class="prendas-counter" role="status">
                     <span class="counter-dot" aria-hidden="true"></span>
@@ -335,10 +444,12 @@
         {
             <!-- Grilla real con productos -->
             <div class="grilla-productos">
-                @foreach (var producto in _productos)
+                @for (int idx = 0; idx < _productos.Count; idx++)
                 {
+                    var producto = _productos[idx];
                     var sinStock = producto.StockDisponible == 0;
-                    <article class="card-producto @(sinStock ? "producto-sin-stock" : "")">
+                    var resaltarNovedad = _destacarNovedades && idx < 4;
+                    <article class="card-producto @(sinStock ? "producto-sin-stock" : "") @(resaltarNovedad ? "card-novedad-highlight" : "")">
                         <a href="@($"/producto/{producto.Id}")" class="card-img-link" aria-label="@($"Ver detalle de {producto.Nombre}")">
                             <div class="card-img-container">
                                 @if (!string.IsNullOrWhiteSpace(producto.ImagenUrl))
@@ -558,10 +669,27 @@
                     <label for="mobile-talle" class="form-label fw-bold small">Talle</label>
                     <select id="mobile-talle" class="form-select" @bind="_modalTalle">
                         <option value="">Todos los talles</option>
-                        @foreach (var t in _opcionesFiltro.Talles)
-                        {
-                            <option value="@t.Valor">@t.Texto @(t.Cantidad > 0 ? $"({t.Cantidad})" : "")</option>
-                        }
+                        <optgroup label="Bebés (RN a 24 meses)">
+                            @foreach (var valor in TalleConstantes.TallesBebes)
+                            {
+                                var cant = ObtenerCantidadTalle(valor);
+                                <option value="@valor">@valor @(cant > 0 ? $"({cant})" : "")</option>
+                            }
+                        </optgroup>
+                        <optgroup label="Indumentaria (2 a 16 y único)">
+                            @foreach (var valor in TalleConstantes.TallesIndumentaria)
+                            {
+                                var cant = ObtenerCantidadTalle(valor);
+                                <option value="@valor">@valor @(cant > 0 ? $"({cant})" : "")</option>
+                            }
+                        </optgroup>
+                        <optgroup label="Calzado (N° 18 al 40)">
+                            @foreach (var valor in TalleConstantes.TallesCalzado)
+                            {
+                                var cant = ObtenerCantidadTalle(valor);
+                                <option value="@valor">@valor @(cant > 0 ? $"({cant})" : "")</option>
+                            }
+                        </optgroup>
                     </select>
                 </div>
 
@@ -618,6 +746,7 @@
     private readonly List<ProductoDto> _productos = new();
     private PaginaDto<ProductoDto> _pagina = new();
     private OpcionesFiltroCatalogoDto _opcionesFiltro = new();
+    private Dictionary<string, int> _cantidadesPorTalle = new(StringComparer.OrdinalIgnoreCase);
 
     private int? _clienteId;
     private bool _cargando = true;
@@ -626,6 +755,8 @@
     private string _claseMensajeError = "alert-warning";
     private bool _mostrarToast;
     private string? _toastMensaje;
+    private bool _destacarNovedades;
+    private CancellationTokenSource? _novedadesCts;
 
     private bool _modalFiltrosMovilAbierto;
     private string? _modalTalle;
@@ -661,13 +792,11 @@
             _opcionesFiltro = new OpcionesFiltroCatalogoDto();
         }
 
-        // Si falló o la base no tiene categorías/talles aún, aseguramos listas válidas
-        if (_opcionesFiltro.Talles.Count == 0)
-        {
-            _opcionesFiltro.Talles = TalleConstantes.Valores
-                .Select(t => new OpcionFiltroDto { Valor = t, Texto = t, Cantidad = 0 })
-                .ToList();
-        }
+        // Mapeo rápido de cantidades por talle para mostrar todos los talles (incluyendo calzado 18-40)
+        _cantidadesPorTalle = _opcionesFiltro.Talles
+            .Where(t => !string.IsNullOrWhiteSpace(t.Valor))
+            .GroupBy(t => t.Valor, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.First().Cantidad, StringComparer.OrdinalIgnoreCase);
 
         if (_opcionesFiltro.Estados.Count == 0)
         {
@@ -921,6 +1050,58 @@
             nuevoSoloDisponibles: _modalSoloDisponibles,
             cambiarSoloDisponibles: true,
             nuevaPagina: 1);
+    }
+
+    private int ObtenerCantidadTalle(string talle)
+    {
+        return _cantidadesPorTalle.TryGetValue(talle, out var cantidad) ? cantidad : 0;
+    }
+
+    private async Task VerNovedadesAsync()
+    {
+        // Reiniciamos el temporizador de destaque visual si el usuario hace clic de nuevo
+        _novedadesCts?.Cancel();
+        _novedadesCts?.Dispose();
+        _novedadesCts = new CancellationTokenSource();
+        var token = _novedadesCts.Token;
+
+        _destacarNovedades = true;
+
+        var requiereCambiarOrden = !string.IsNullOrWhiteSpace(Orden) &&
+            !string.Equals(Orden, nameof(OrdenCatalogo.MasNuevos), StringComparison.OrdinalIgnoreCase);
+        var requierePrimeraPagina = Page.GetValueOrDefault(1) > 1;
+
+        if (requiereCambiarOrden || requierePrimeraPagina)
+        {
+            NavegarConFiltros(
+                nuevoOrden: nameof(OrdenCatalogo.MasNuevos),
+                cambiarOrden: true,
+                nuevaPagina: 1);
+        }
+
+        try
+        {
+            await JS.InvokeVoidAsync("usaditosUi.scrollSuave", "catalogo-prendas");
+        }
+        catch
+        {
+            // Ignoramos si el circuito JS no está disponible
+        }
+
+        _ = Task.Delay(3800, token).ContinueWith(t =>
+        {
+            if (t.IsCanceled)
+                return;
+
+            _destacarNovedades = false;
+            InvokeAsync(StateHasChanged);
+        }, TaskScheduler.Default);
+    }
+
+    public void Dispose()
+    {
+        _novedadesCts?.Cancel();
+        _novedadesCts?.Dispose();
     }
 
     private void LimpiarFiltrosMovil()

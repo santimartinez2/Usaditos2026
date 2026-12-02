@@ -39,7 +39,7 @@
   <text x="100" y="131"
         text-anchor="middle"
         fill="#FFFAEE"
-        font-family="'Fredoka', 'Nunito', 'Trebuchet MS', 'Segoe UI', sans-serif"
+        font-family="'Outfit', sans-serif"
         font-size="30"
         font-weight="700"
         letter-spacing="1.6">USADITOS</text>
@@ -48,7 +48,7 @@
   <text x="100" y="158"
         text-anchor="middle"
         fill="#FFD23F"
-        font-family="'Fredoka', 'Nunito', 'Trebuchet MS', 'Segoe UI', sans-serif"
+        font-family="'Outfit', sans-serif"
         font-size="22"
         font-weight="600"
         letter-spacing="0.4">Hernando</text>

@@ -271,5 +271,42 @@ namespace Usaditos2026.Tests.Servicios
             Assert.Null(itemPropio.PorcentajeConsignanteAplicado);
             Assert.Null(itemPropio.MontoProveedora);
         }
+
+        [Fact]
+        public async Task ConfirmarPedido_ConEnvioADomicilioYPagoEnEfectivo_RechazaConArgumentException()
+        {
+            // Arrange
+            var cliente = await CrearClienteAsync("Cliente Envío", "envio@test.com");
+            var categoria = await CrearCategoriaAsync("Abrigos", "Camperas y buzos");
+            var prod = await CrearProductoAsync(categoria.Id, "Campera Polar", precio: 9000m, stockDisponible: 4);
+
+            await _carritoServicio.AgregarProductoAsync(cliente.Id, new AgregarItemCarritoRequest
+            {
+                ProductoId = prod.Id,
+                Cantidad = 1
+            });
+
+            var checkoutRequest = new ConfirmarPedidoRequest
+            {
+                TelefonoContacto = "3534123456",
+                TipoEntrega = TipoEntrega.Envio,
+                DireccionEnvio = "Belgrano 345, Hernando",
+                MetodoPago = MetodoPago.Efectivo
+            };
+
+            // Act & Assert
+            var ex = await Assert.ThrowsAsync<ArgumentException>(() =>
+                _pedidoServicio.ConfirmarPedidoAsync(cliente.Id, checkoutRequest));
+
+            Assert.Contains("únicamente por transferencia bancaria", ex.Message);
+
+            // Verificar que el stock no se descontó y el carrito sigue intacto
+            var prodSinCambios = await Context.Productos.FindAsync(prod.Id);
+            Assert.Equal(4, prodSinCambios!.StockDisponible);
+
+            var carrito = await _carritoRepo.ObtenerCarritoActivoConItemsAsync(cliente.Id);
+            Assert.NotNull(carrito);
+            Assert.Single(carrito.Items);
+        }
     }
 }

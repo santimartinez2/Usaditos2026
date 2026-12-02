@@ -164,100 +164,157 @@
     background-color: rgba(255, 255, 255, 0.1);
 }
 
-/* Enlaces de navegación */
+/* Enlaces de navegación (usamos ::deep porque NavLink es un componente hijo en Blazor) */
 .sidebar-nav {
     display: flex;
     flex-direction: column;
-    gap: 0.35rem;
-    padding: 1rem 0.85rem;
+    gap: 0.45rem;
+    padding: 1.15rem 0.9rem;
 }
 
-.sidebar-nav-item {
+.sidebar-section-label {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: rgba(255, 250, 238, 0.5);
+    padding: 0 0.75rem 0.25rem;
+    user-select: none;
+}
+
+.sidebar-nav ::deep a.sidebar-nav-item {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     gap: 0.75rem;
-    padding: 0.7rem 0.95rem;
-    border-radius: 10px;
-    color: rgba(255, 255, 255, 0.75);
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: rgba(255, 250, 238, 0.88);
     text-decoration: none;
-    font-size: 0.9rem;
-    font-weight: 500;
-    transition: all 0.15s ease-in-out;
-}
-
-.sidebar-nav-item:hover {
-    background-color: rgba(255, 255, 255, 0.08);
-    color: #FFFFFF;
-    text-decoration: none;
-}
-
-.sidebar-nav-item.active {
-    background-color: var(--brand-primary);
-    color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: 0.925rem;
     font-weight: 600;
-    box-shadow: 0 2px 10px rgba(11, 122, 94, 0.35);
+    letter-spacing: 0.005em;
+    transition: background-color 180ms ease, color 180ms ease, transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
 }
 
-.sidebar-nav-item.active svg {
-    color: #A7FFDD;
+.sidebar-nav ::deep a.sidebar-nav-item svg {
+    flex-shrink: 0;
+    color: rgba(255, 250, 238, 0.88);
+    transition: color 180ms ease, transform 180ms ease;
 }
 
-.sidebar-divider {
-    height: 1px;
-    background-color: rgba(255, 255, 255, 0.1);
-    margin: 0.5rem 0.5rem;
+.sidebar-nav ::deep a.sidebar-nav-item:hover {
+    background-color: rgba(255, 250, 238, 0.12);
+    border-color: rgba(255, 250, 238, 0.14);
+    color: #FFFFFF;
+    text-decoration: none;
+    transform: translateX(4px);
 }
 
-.item-store {
-    color: rgba(255, 255, 255, 0.85);
+.sidebar-nav ::deep a.sidebar-nav-item:hover svg {
+    color: #FFFFFF;
 }
 
-.item-store:hover {
-    background-color: rgba(255, 210, 63, 0.12);
-    color: var(--brand-accent-yellow);
+.sidebar-nav ::deep a.sidebar-nav-item.active {
+    background-color: #FFD23F;
+    border-color: rgba(255, 250, 238, 0.45);
+    color: #14342B;
+    font-weight: 700;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24), 0 0 0 1px rgba(255, 138, 61, 0.25);
+    transform: none;
 }
 
-.external-icon {
-    opacity: 0.6;
-    transition: transform 0.15s ease;
+.sidebar-nav ::deep a.sidebar-nav-item.active svg {
+    color: #14342B;
 }
 
-.item-store:hover .external-icon {
-    opacity: 1;
-    transform: translate(2px, -2px);
+.sidebar-nav ::deep a.sidebar-nav-item.active:hover {
+    background-color: #FFE066;
+    color: #14342B;
+    transform: translateX(2px);
 }
 
-/* Pie del sidebar: Logout */
+.sidebar-nav ::deep a.sidebar-nav-item:focus-visible,
+.sidebar-action-btn:focus-visible {
+    outline: 2px solid #FFD23F;
+    outline-offset: 2px;
+}
+
+/* Pie del sidebar: Ver tienda y Cerrar sesión unificados */
 .sidebar-footer {
-    padding: 1rem 0.85rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 0.95rem 0.9rem 1.15rem;
+    border-top: 1px solid rgba(255, 250, 238, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
 }
 
 .admin-logout-form {
     margin: 0;
 }
 
-.btn-sidebar-logout {
+.sidebar-action-btn {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 0.75rem;
     width: 100%;
-    padding: 0.7rem 0.95rem;
-    border-radius: 10px;
-    color: rgba(255, 255, 255, 0.7);
-    background: none;
-    border: none;
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-family: var(--font-sans);
     font-size: 0.9rem;
-    font-weight: 500;
+    font-weight: 600;
+    text-decoration: none;
     cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease, transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.sidebar-action-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.btn-sidebar-store {
+    background-color: rgba(255, 250, 238, 0.08);
+    border: 1px solid rgba(255, 250, 238, 0.16);
+    color: rgba(255, 250, 238, 0.92);
+}
+
+.btn-sidebar-store:hover {
+    background-color: rgba(255, 210, 63, 0.16);
+    border-color: rgba(255, 210, 63, 0.45);
+    color: #FFD23F;
+    text-decoration: none;
+    transform: translateX(4px);
+}
+
+.external-icon {
+    opacity: 0.75;
+    transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.btn-sidebar-store:hover .external-icon {
+    opacity: 1;
+    transform: translate(2px, -2px);
+}
+
+.btn-sidebar-logout {
+    background-color: rgba(255, 250, 238, 0.05);
+    border: 1px solid rgba(255, 250, 238, 0.12);
+    color: rgba(255, 250, 238, 0.86);
     text-align: left;
-    transition: all 0.15s ease-in-out;
 }
 
 .btn-sidebar-logout:hover {
-    background-color: rgba(200, 69, 58, 0.2);
-    color: #FFB3AC;
+    background-color: rgba(200, 69, 58, 0.24);
+    border-color: rgba(255, 138, 128, 0.42);
+    color: #FFD6D1;
+    transform: translateX(4px);
 }
 
 /* 3. Contenedor principal de contenidos */

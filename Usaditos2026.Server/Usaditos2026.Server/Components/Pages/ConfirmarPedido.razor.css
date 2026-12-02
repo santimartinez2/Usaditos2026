@@ -628,6 +628,42 @@
     box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--brand-primary);
 }
 
+.option-card.disabled,
+.option-card:disabled {
+    opacity: 0.56;
+    cursor: not-allowed;
+    background-color: #F4F1E8;
+    border-color: var(--border-soft);
+    transform: none;
+    box-shadow: none;
+}
+
+.option-card.disabled:hover,
+.option-card:disabled:hover {
+    background-color: #F4F1E8;
+    transform: none;
+}
+
+.aviso-envio-pago {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    border-radius: 12px;
+    background-color: rgba(255, 210, 63, 0.22);
+    border: 1px solid rgba(255, 138, 61, 0.4);
+    color: var(--text-main);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
+    animation: fadeInDown 0.2s ease-out;
+}
+
+.aviso-envio-pago svg {
+    color: var(--brand-accent-orange-deep);
+    flex-shrink: 0;
+}
+
 .option-card-top {
     display: flex;
     align-items: center;
