@@ -104,17 +104,14 @@ La configuración se administra a través de `appsettings.json` y se sobreescrib
     "Email": "contacto@usaditoshernando.com.ar",
     "ZonaHoraria": "America/Argentina/Cordoba"
   },
-  "AdminInicial": {
-    "Email": "admin@usaditos.com",
-    "Password": "Admin123!",
-    "NombreCompleto": "Administradora Usaditos"
-  },
   "Imagenes": {
     "Ruta": "App_Data/uploads/productos",
     "TamanoMaximoMb": 8
   }
 }
 ```
+
+> **Administrador inicial:** las credenciales **no** van en `appsettings.json`. En desarrollo se toman de `appsettings.Development.json` (sección `AdminSeed`, solo para uso local) y en producción se definen exclusivamente con las variables de entorno `AdminSeed__Email` y `AdminSeed__Password` (ver la [guía de despliegue](docs/despliegue-produccion.md)). Si no están definidas, no se crea ningún usuario admin por defecto.
 
 ---
 
@@ -126,7 +123,7 @@ La configuración se administra a través de `appsettings.json` y se sobreescrib
 
 ### 1. Clonar el repositorio
 ```bash
-git clone [https://github.com/santimartinez2/Usaditos2026.git](https://github.com/santimartinez2/Usaditos2026.git)
+git clone https://github.com/santimartinez2/Usaditos2026.git
 cd Usaditos2026
 ```
 
@@ -140,7 +137,7 @@ Al iniciar en entorno **`Development`**, el sistema:
 2. Carga datos de prueba de categorías, talles (incluyendo calzado hasta N° 40) y prendas demo con distintos estados y niveles de stock.
 3. Inicializa el usuario administrador y cliente de prueba.
 
-*(En entorno **`Production`**, el catálogo inicia vacío sin prendas ni pedidos de prueba, creando únicamente la estructura base y el usuario administrador configurado en `AdminInicial`).*
+*(En entorno **`Production`**, el catálogo inicia vacío sin prendas ni pedidos de prueba, creando únicamente la estructura base y el usuario administrador definido en `AdminSeed`).*
 
 ### 3. Acceder en el navegador
 - **Tienda Web:** `http://localhost:5250` (o `https://localhost:7200`)

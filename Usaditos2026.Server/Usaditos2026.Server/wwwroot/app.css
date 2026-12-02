@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap');
-
 :root {
     /* Paleta Selva – Usaditos Hernando */
     --bg-app: #FFFAEE;
@@ -62,6 +60,7 @@ img, svg {
 }
 
 /* Jerarquía tipográfica: Outfit para títulos y marca; Inter para cuerpo, formularios y números */
+/* .font-serif se conserva como alias histórico: hoy usa la fuente de display (Outfit) */
 h1, h2, h3, h4, .font-display, .font-serif {
     font-family: var(--font-display);
     color: var(--text-main);

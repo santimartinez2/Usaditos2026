@@ -1,6 +1,6 @@
 # Sistema de Diseño – Usaditos Hernando ("Boutique Lúdica")
 
-Documento de referencia visual generado a partir del proyecto de Stitch **Usaditos Hernando Tienda Online** (ID: `15780360776589513001`).
+Documento de referencia visual, originado en el proyecto de Stitch **Usaditos Hernando Tienda Online** (ID: `15780360776589513001`) y mantenido en sintonía con la implementación actual.
 
 ---
 
@@ -38,19 +38,20 @@ Documento de referencia visual generado a partir del proyecto de Stitch **Usadit
 
 ## 3. Tipografías
 
-Fuente cargada desde Google Fonts:
+Fuentes cargadas desde Google Fonts en `Components/App.razor`:
 ```html
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet" />
 ```
 
-- **Fraunces (Serif):**
-  - Títulos principales (`h1`, `h2`), títulos de sección y precios destacados.
-  - Otorga calidez editorial, personalidad boutique y distinción nostálgica.
-- **DM Sans (Sans-serif):**
-  - Textos de cuerpo, controles de formulario, botones, menús, talles y metadata.
-  - Gran legibilidad en pantallas móviles y grillas densas.
+- **Outfit (`--font-display`):**
+  - Títulos (`h1`–`h4`), marca y títulos de sección.
+  - Geométrica y amigable: aporta el tono lúdico de la marca.
+  - La clase `.font-serif` se conserva como alias histórico (de cuando se usaba Fraunces) y hoy aplica Outfit.
+- **Inter (`--font-sans`):**
+  - Texto de cuerpo, formularios, botones, menús, talles y metadata.
+  - Los precios y montos usan Inter con `font-variant-numeric: tabular-nums` para que las cifras se alineen.
 
 ---
 
@@ -69,22 +70,26 @@ Fuente cargada desde Google Fonts:
 
 ---
 
-## 5. Pantallas en Stitch y Mapeo a Componentes
+## 5. Pantallas y Mapeo a Componentes
 
-| ID Pantalla | Título en Stitch | Dispositivo | Componente Blazor |
-|---|---|---|---|
-| `9e1322665a1647888661b7f17886a878` | Catálogo - Usaditos Hernando | Desktop | `Components/Pages/Catalogo.razor` |
-| `8861000f3fcb45aa95e5634351576020` | Catálogo - Usaditos Hernando (Mobile) | Mobile | Responsive dentro de `Catalogo.razor` |
-| `3d829754591c4128a98fc5b295063d93` | Detalle de producto | Desktop | `DetalleProducto.razor` *(futuro)* |
-| `4baf26311ec64117b3d0e43db0b9cdd9` | Tu carrito | Desktop | `Components/Pages/Carrito.razor` |
-| `86093a66d7ac43a986853fe35f456061` | Confirmar pedido | Desktop | `ConfirmarPedido.razor` *(futuro)* |
-| `6f8ca592fbf643ab9fb393b9a492def7` | Pedido confirmado | Desktop | `PedidoConfirmado.razor` *(futuro)* |
-| `3ddd023f03ba4b768d6b2a72eb64bca4` | Mis pedidos | Desktop | `MisPedidos.razor` *(futuro)* |
-| `54bcac1ebabb4623a0442ca9d864ce88` | Detalle de pedido | Desktop | `DetallePedido.razor` *(futuro)* |
-| `cc2606c50edc44b386967525f713ed7e` | Iniciar sesión | Desktop | `Components/Pages/Login.razor` |
-| `3a7350867eaf4045b25c5fe17bd11e62` | Crear cuenta | Desktop | `Components/Pages/Registro.razor` |
-| `0f2e0bb6e5644adcac127858bbbcd7af` | Admin - Lista de Pedidos | Desktop | `AdminPedidos.razor` *(futuro)* |
-| `a2fa1d37394e49dfbfa6c10576c4445e` | Admin - Detalle de Pedido | Desktop | `AdminDetallePedido.razor` *(futuro)* |
-| `cd68a1e1561b4b5fbb959f18cd405dd0` | Admin - Formulario de Producto | Desktop | `AdminProductoForm.razor` *(futuro)* |
-| `3318bab1a8ff4f468e0d80564abb0acf` | Admin - Productos | Desktop | `AdminProductos.razor` *(futuro)* |
-| `da8d0a39112b410cb4d0a87c3ee1c3a4` | Admin - Categorías | Desktop | `AdminCategorias.razor` *(futuro)* |
+Todas las pantallas están implementadas en `Components/Pages/`.
+
+| Pantalla | Componente Blazor |
+|---|---|
+| Catálogo (desktop y mobile, responsive) | `Catalogo.razor` |
+| Detalle de producto | `DetalleProducto.razor` |
+| Tu carrito | `Carrito.razor` |
+| Confirmar pedido | `ConfirmarPedido.razor` |
+| Pedido confirmado | `PedidoConfirmado.razor` |
+| Mis pedidos | `MisPedidos.razor` |
+| Detalle de pedido | `DetallePedido.razor` |
+| Consignación (pública) | `Consignacion.razor` |
+| Iniciar sesión | `Login.razor` |
+| Crear cuenta | `Registro.razor` |
+| Admin - Pedidos | `Admin/PedidosAdmin.razor` |
+| Admin - Detalle de pedido | `Admin/DetallePedidoAdmin.razor` |
+| Admin - Productos | `Admin/ProductosAdmin.razor` |
+| Admin - Formulario de producto | `Admin/ProductoFormAdmin.razor` |
+| Admin - Categorías | `Admin/CategoriasAdmin.razor` |
+| Admin - Proveedoras | `Admin/ProveedorasAdmin.razor` |
+| Admin - Liquidaciones | `Admin/LiquidacionesAdmin.razor` |
