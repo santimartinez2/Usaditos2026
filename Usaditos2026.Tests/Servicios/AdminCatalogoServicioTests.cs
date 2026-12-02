@@ -138,5 +138,32 @@ namespace Usaditos2026.Tests.Servicios
             await Assert.ThrowsAsync<InvalidOperationException>(() =>
                 _adminCatalogoServicio.ActivarProductoAsync(producto.Id, devuelta.RowVersion));
         }
+
+        [Fact]
+        public async Task CrearProducto_ConCalzadoHasta40_AceptaYRechazaFueraDeRango()
+        {
+            // Arrange
+            var categoria = await CrearCategoriaAsync("Calzado", "Zapatillas y zapatos infantiles");
+
+            var requestValido = new CrearProductoRequest
+            {
+                Nombre = "Zapatillas Urbanas",
+                Descripcion = "Zapatillas deportivas talle 40",
+                Precio = 14500m,
+                StockDisponible = 1,
+                CategoriaId = categoria.Id,
+                Talle = "Calzado 40",
+                Estado = EstadoPrenda.ComoNueva
+            };
+
+            // Act
+            var creado = await _adminCatalogoServicio.CrearProductoAsync(requestValido);
+
+            // Assert
+            Assert.Equal("Calzado 40", creado.Talle);
+            Assert.True(TalleConstantes.EsValido("Calzado 36"));
+            Assert.True(TalleConstantes.EsValido("Calzado 40"));
+            Assert.False(TalleConstantes.EsValido("Calzado 41"));
+        }
     }
 }

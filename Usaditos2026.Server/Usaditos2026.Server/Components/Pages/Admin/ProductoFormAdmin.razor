@@ -437,10 +437,24 @@
                                         class="form-select @(string.IsNullOrWhiteSpace(_talle) && _validado ? "is-invalid" : "")"
                                         @bind="_talle">
                                     <option value="">Seleccioná un talle...</option>
-                                    @foreach (var valor in TalleConstantes.Valores)
-                                    {
-                                        <option value="@valor">@valor</option>
-                                    }
+                                    <optgroup label="Bebés (RN a 24 meses)">
+                                        @foreach (var valor in TalleConstantes.TallesBebes)
+                                        {
+                                            <option value="@valor">@valor</option>
+                                        }
+                                    </optgroup>
+                                    <optgroup label="Indumentaria (2 a 16 y único)">
+                                        @foreach (var valor in TalleConstantes.TallesIndumentaria)
+                                        {
+                                            <option value="@valor">@valor</option>
+                                        }
+                                    </optgroup>
+                                    <optgroup label="Calzado (N° 18 al 40)">
+                                        @foreach (var valor in TalleConstantes.TallesCalzado)
+                                        {
+                                            <option value="@valor">@valor</option>
+                                        }
+                                    </optgroup>
                                 </select>
                                 @if (string.IsNullOrWhiteSpace(_talle) && _validado)
                                 {

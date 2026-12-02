@@ -260,6 +260,10 @@ namespace Usaditos2026.Servicios
             if (!datos.MetodoPago.HasValue || !Enum.IsDefined(datos.MetodoPago.Value))
                 throw new ArgumentException("El método de pago es inválido.");
 
+            // Regla de negocio: envíos a domicilio únicamente se abonan por transferencia bancaria.
+            if (datos.TipoEntrega.Value == TipoEntrega.Envio && datos.MetodoPago.Value == MetodoPago.Efectivo)
+                throw new ArgumentException("Para envíos a domicilio el pago se realiza únicamente por transferencia bancaria.");
+
             var direccion = datos.DireccionEnvio?.Trim();
             if (datos.TipoEntrega.Value == TipoEntrega.Envio && string.IsNullOrEmpty(direccion))
                 throw new ArgumentException("La dirección de envío es obligatoria.");

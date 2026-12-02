@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap');
 
 :root {
     /* Paleta Selva – Usaditos Hernando */
@@ -29,9 +29,9 @@
     --bs-danger: #C8453A;
     --bs-danger-rgb: 200, 69, 58;
 
-    /* Tipografías – Calidez artesanal y máxima legibilidad */
-    --font-display: 'Fredoka', ui-rounded, 'Segoe UI', sans-serif;
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    /* Tipografías – Calidez editorial y máxima legibilidad */
+    --font-display: 'Outfit', sans-serif;
+    --font-sans: 'Inter', sans-serif;
     /* Alias de compatibilidad para hojas de estilo aisladas */
     --font-heading: var(--font-display);
     --font-body: var(--font-sans);
@@ -61,11 +61,11 @@ img, svg {
     max-width: 100%;
 }
 
-/* Jerarquía tipográfica: Fredoka para títulos y marca; Plus Jakarta Sans para cuerpo y números */
+/* Jerarquía tipográfica: Outfit para títulos y marca; Inter para cuerpo, formularios y números */
 h1, h2, h3, h4, .font-display, .font-serif {
     font-family: var(--font-display);
     color: var(--text-main);
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
 }
 
 h1 {
@@ -87,7 +87,7 @@ h5, h6, button, input, select, textarea, table, .font-sans {
     font-family: var(--font-sans);
 }
 
-/* Precios, montos, KPIs y columnas numéricas siempre en Plus Jakarta Sans con dígitos tabulares */
+/* Precios, montos, KPIs y columnas numéricas siempre en Inter con dígitos tabulares */
 .precio-tabular,
 .tabular-nums,
 table td,
@@ -202,6 +202,11 @@ a:hover, .btn-link:hover {
     border-radius: 10px;
     font-family: var(--font-sans);
     transition: transform 0.14s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease;
+}
+
+.btn-primary:not(.nav-link) {
+    font-family: var(--font-display);
+    letter-spacing: 0.005em;
 }
 
 .btn-sm:not(.nav-link) {

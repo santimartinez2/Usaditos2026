@@ -6,14 +6,14 @@
 }
 
 .svg-wordmark-top {
-    font-family: var(--font-display, 'Fredoka', sans-serif);
+    font-family: var(--font-display, 'Outfit', sans-serif);
     font-size: 30px;
     font-weight: 700;
     letter-spacing: 1.5px;
 }
 
 .svg-wordmark-sub {
-    font-family: var(--font-display, 'Fredoka', sans-serif);
+    font-family: var(--font-display, 'Outfit', sans-serif);
     font-size: 22px;
     font-weight: 600;
     letter-spacing: 0.4px;
@@ -53,7 +53,7 @@
 }
 
 .marca-usaditos {
-    font-family: var(--font-display, 'Fredoka', sans-serif);
+    font-family: var(--font-display, 'Outfit', sans-serif);
     font-size: 1.24rem;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -68,7 +68,7 @@
 }
 
 .marca-hernando {
-    font-family: var(--font-display, 'Fredoka', sans-serif);
+    font-family: var(--font-display, 'Outfit', sans-serif);
     font-size: 0.94rem;
     font-weight: 600;
     letter-spacing: 0.015em;
@@ -87,7 +87,7 @@
 }
 
 .marca-etiqueta {
-    font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+    font-family: var(--font-sans, 'Inter', sans-serif);
     font-size: 0.68rem;
     font-weight: 700;
     text-transform: uppercase;
