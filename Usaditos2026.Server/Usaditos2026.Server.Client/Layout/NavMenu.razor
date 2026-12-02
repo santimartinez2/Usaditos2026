@@ -1,8 +1,13 @@
-﻿@using System.Security.Claims
+﻿@rendermode InteractiveServer
+@implements IDisposable
+@using System.Security.Claims
+@using System.Web
+@using Microsoft.Extensions.DependencyInjection
 @using Usaditos2026.Servicios.Interfaces
 @using Usaditos2026.Shared.Constantes
-@inject ICarritoServicio CarritoServicio
+@inject IServiceScopeFactory ScopeFactory
 @inject NavigationManager Navigation
+@inject IJSRuntime JS
 
 <!-- 1. Tira de notificación superior -->
 <aside class="top-announcement" aria-label="Información de la tienda">
@@ -22,18 +27,36 @@
 
         <!-- Buscador centrado (Desktop) -->
         <div class="nav-search-desktop d-none d-md-block">
-            <form class="search-form" @onsubmit="EjecutarBusqueda" role="search">
+            <form class="search-form" method="get" action="/catalogo" @onsubmit="EjecutarBusquedaAsync" @onsubmit:preventDefault role="search">
                 <label for="desktop-search-input" class="visually-hidden">Buscar prendas en el catálogo</label>
-                <div class="search-box">
-                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                    </svg>
+                <div class="search-box @(!string.IsNullOrWhiteSpace(_terminoBusqueda) ? "has-value" : "")">
+                    <button type="submit" class="search-icon-btn" aria-label="Buscar prendas">
+                        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </button>
                     <input id="desktop-search-input"
+                           name="q"
                            type="search"
                            class="search-input"
-                           placeholder="Buscar por nombre de prenda..."
-                           @bind="_terminoBusqueda" />
+                           placeholder="Buscar por prenda, categoría o talle..."
+                           @bind="_terminoBusqueda"
+                           @bind:event="oninput"
+                           @onkeydown="OnBusquedaKeyDown" />
+                    @if (!string.IsNullOrWhiteSpace(_terminoBusqueda))
+                    {
+                        <button type="button"
+                                class="btn-search-clear"
+                                @onclick="LimpiarBusqueda"
+                                aria-label="Limpiar búsqueda"
+                                title="Limpiar búsqueda">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    }
                     <button type="submit" class="btn-search-submit">
                         Buscar
                     </button>
@@ -175,18 +198,36 @@
 
     <!-- Buscador para pantallas móviles (< 768px) -->
     <div class="nav-search-mobile d-md-none">
-        <form class="search-form" @onsubmit="EjecutarBusqueda" role="search">
+        <form class="search-form" method="get" action="/catalogo" @onsubmit="EjecutarBusquedaAsync" @onsubmit:preventDefault role="search">
             <label for="mobile-search-input" class="visually-hidden">Buscar prendas en el catálogo</label>
-            <div class="search-box">
-                <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
+            <div class="search-box @(!string.IsNullOrWhiteSpace(_terminoBusqueda) ? "has-value" : "")">
+                <button type="submit" class="search-icon-btn" aria-label="Buscar prendas">
+                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </button>
                 <input id="mobile-search-input"
+                       name="q"
                        type="search"
                        class="search-input"
-                       placeholder="Buscar por prenda, talle..."
-                       @bind="_terminoBusqueda" />
+                       placeholder="Buscar por prenda, categoría o talle..."
+                       @bind="_terminoBusqueda"
+                       @bind:event="oninput"
+                       @onkeydown="OnBusquedaKeyDown" />
+                @if (!string.IsNullOrWhiteSpace(_terminoBusqueda))
+                {
+                    <button type="button"
+                            class="btn-search-clear"
+                            @onclick="LimpiarBusqueda"
+                            aria-label="Limpiar búsqueda"
+                            title="Limpiar búsqueda">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                }
                 <button type="submit" class="btn-search-submit">
                     Buscar
                 </button>
@@ -196,17 +237,36 @@
 </nav>
 
 @code {
+    private static readonly string[] ParametrosCatalogoConservables =
+        ["categoriaId", "talle", "estado", "soloDisponibles", "orden"];
+
     private int CantidadCarrito;
-    private string? _terminoBusqueda;
+    private string _terminoBusqueda = string.Empty;
     private bool _esAdmin;
     private int? _clienteId;
 
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }
 
+    protected override void OnInitialized()
+    {
+        SincronizarTerminoDesdeUrl();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
     protected override async Task OnParametersSetAsync()
     {
         await ActualizarEstadoAsync();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        SincronizarTerminoDesdeUrl();
+        _ = InvokeAsync(async () =>
+        {
+            await ActualizarEstadoAsync();
+            StateHasChanged();
+        });
     }
 
     private async Task ActualizarEstadoAsync()
@@ -237,7 +297,10 @@
             _clienteId = clienteId;
             try
             {
-                CantidadCarrito = await CarritoServicio.ObtenerCantidadItemsAsync(clienteId);
+                // Scope dedicado para no compartir DbContext con la página activa del mismo circuito Blazor
+                using var scope = ScopeFactory.CreateScope();
+                var carritoServicio = scope.ServiceProvider.GetRequiredService<ICarritoServicio>();
+                CantidadCarrito = await carritoServicio.ObtenerCantidadItemsAsync(clienteId);
             }
             catch
             {
@@ -251,16 +314,115 @@
         }
     }
 
-    private void EjecutarBusqueda()
+    private async Task EjecutarBusquedaAsync()
     {
-        if (!string.IsNullOrWhiteSpace(_terminoBusqueda))
+        var termino = _terminoBusqueda?.Trim();
+        var uriActual = Navigation.ToAbsoluteUri(Navigation.Uri);
+        var enCatalogo = EsRutaCatalogo(uriActual);
+        var destino = ConstruirUrlCatalogo(termino, enCatalogo ? uriActual : null);
+
+        var rutaActualRelativa = uriActual.PathAndQuery;
+        if (string.Equals(rutaActualRelativa, destino, StringComparison.Ordinal))
         {
-            Navigation.NavigateTo($"/catalogo?texto={Uri.EscapeDataString(_terminoBusqueda.Trim())}");
+            // Si el usuario vuelve a buscar el mismo término estando en el catálogo, hacemos scroll a resultados
+            if (enCatalogo && !string.IsNullOrWhiteSpace(termino))
+            {
+                try
+                {
+                    await JS.InvokeVoidAsync("usaditosUi.scrollSuave", "catalogo-prendas");
+                }
+                catch
+                {
+                    // Ignoramos si el circuito JS no está disponible
+                }
+            }
+            return;
+        }
+
+        Navigation.NavigateTo(destino);
+    }
+
+    private void LimpiarBusqueda()
+    {
+        _terminoBusqueda = string.Empty;
+
+        var uriActual = Navigation.ToAbsoluteUri(Navigation.Uri);
+        if (!EsRutaCatalogo(uriActual))
+            return;
+
+        var query = HttpUtility.ParseQueryString(uriActual.Query);
+        if (string.IsNullOrWhiteSpace(query["q"]) && string.IsNullOrWhiteSpace(query["texto"]))
+            return;
+
+        var destino = ConstruirUrlCatalogo(null, uriActual);
+        Navigation.NavigateTo(destino);
+    }
+
+    private void OnBusquedaKeyDown(KeyboardEventArgs e)
+    {
+        if (string.Equals(e.Key, "Escape", StringComparison.Ordinal) &&
+            !string.IsNullOrWhiteSpace(_terminoBusqueda))
+        {
+            LimpiarBusqueda();
+        }
+    }
+
+    private string ConstruirUrlCatalogo(string? termino, Uri? uriCatalogoActual)
+    {
+        var parametros = new Dictionary<string, object?>();
+
+        // Si ya estamos en el catálogo, conservamos los demás filtros activos (categoría, talle, estado, orden)
+        if (uriCatalogoActual is not null)
+        {
+            var queryActual = HttpUtility.ParseQueryString(uriCatalogoActual.Query);
+            foreach (var clave in ParametrosCatalogoConservables)
+            {
+                var valor = queryActual[clave];
+                if (!string.IsNullOrWhiteSpace(valor))
+                    parametros[clave] = valor;
+            }
+        }
+
+        if (!string.IsNullOrWhiteSpace(termino))
+        {
+            if (parametros.Count == 0)
+                return $"/catalogo?q={Uri.EscapeDataString(termino)}";
+
+            parametros["q"] = termino;
+        }
+
+        return parametros.Count == 0
+            ? "/catalogo"
+            : Navigation.GetUriWithQueryParameters("/catalogo", parametros);
+    }
+
+    private void SincronizarTerminoDesdeUrl()
+    {
+        var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+        if (EsRutaCatalogo(uri))
+        {
+            var query = HttpUtility.ParseQueryString(uri.Query);
+            var valor = query["q"];
+            if (string.IsNullOrWhiteSpace(valor))
+                valor = query["texto"];
+
+            _terminoBusqueda = string.IsNullOrWhiteSpace(valor) ? string.Empty : valor;
         }
         else
         {
-            Navigation.NavigateTo("/catalogo");
+            _terminoBusqueda = string.Empty;
         }
+    }
+
+    private static bool EsRutaCatalogo(Uri uri)
+    {
+        var path = uri.AbsolutePath.TrimEnd('/');
+        return string.Equals(path, "/catalogo", StringComparison.OrdinalIgnoreCase);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
     }
 
     private static string ObtenerPrimerNombre(string? nombreCompleto)

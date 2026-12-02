@@ -3,15 +3,17 @@
 @implements IDisposable
 @using System.Globalization
 @using System.Security.Claims
+@using Microsoft.Extensions.DependencyInjection
+@using Microsoft.Extensions.Logging
 @using Usaditos2026.Servicios.Interfaces
 @using Usaditos2026.Shared.Constantes
 @using Usaditos2026.Shared.DTOs
 @using Usaditos2026.Shared.Excepciones
 @using Usaditos2026.Shared.Utilidades
-@inject ICatalogoServicio CatalogoServicio
-@inject ICarritoServicio CarritoServicio
+@inject IServiceScopeFactory ScopeFactory
 @inject NavigationManager Navigation
 @inject IJSRuntime JS
+@inject ILogger<Catalogo> Logger
 
 <PageTitle>Catálogo | Usaditos Hernando - Ropa infantil con historia</PageTitle>
 
@@ -320,9 +322,9 @@
                     <label class="form-check-label text-nowrap" for="switch-disponibles">Solo disponibles</label>
                 </div>
 
-                @if (FiltrosActivosCount > 0 || !string.IsNullOrWhiteSpace(Texto))
+                @if (TieneFiltrosParaLimpiar)
                 {
-                    <button type="button" class="btn btn-link btn-sm text-decoration-none text-muted" @onclick="LimpiarFiltros">
+                    <button type="button" class="btn btn-link btn-sm text-decoration-none text-muted" @onclick="LimpiarFiltrosAsync">
                         ✕ Limpiar filtros
                     </button>
                 }
@@ -395,11 +397,26 @@
         </div>
 
         <!-- Indicador de búsqueda de texto activo -->
-        @if (!string.IsNullOrWhiteSpace(Texto))
+        @if (!string.IsNullOrWhiteSpace(TerminoBusquedaActivo))
         {
-            <div class="search-active-pill d-flex align-items-center gap-2">
-                <span>Búsqueda: <strong>"@Texto"</strong></span>
-                <button type="button" class="btn-clear-search" @onclick="QuitarTexto" aria-label="Quitar término de búsqueda">✕</button>
+            <div class="search-active-bar" role="status" aria-live="polite">
+                <div class="search-active-info">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <span>
+                        Resultados para <strong>"@TerminoBusquedaActivo"</strong>
+                        @if (!_cargando)
+                        {
+                            <span class="search-active-count">(@_pagina.Total @(_pagina.Total == 1 ? "prenda" : "prendas"))</span>
+                        }
+                    </span>
+                </div>
+                <button type="button" class="btn-clear-search" @onclick="QuitarTexto">
+                    <span aria-hidden="true">✕</span>
+                    <span>Limpiar búsqueda</span>
+                </button>
             </div>
         }
 
@@ -433,11 +450,30 @@
                         <line x1="8" y1="11" x2="14" y2="11"></line>
                     </svg>
                 </div>
-                <h2 class="vacio-titulo font-serif">No encontramos prendas con esos filtros</h2>
-                <p class="vacio-desc">Probá cambiando los filtros o buscá con otro término para descubrir más opciones.</p>
-                <button type="button" class="btn btn-primary px-4" @onclick="LimpiarFiltros">
-                    Limpiar filtros
-                </button>
+                @if (!string.IsNullOrWhiteSpace(TerminoBusquedaActivo))
+                {
+                    <h2 class="vacio-titulo font-serif">No encontramos prendas para "@TerminoBusquedaActivo"</h2>
+                    <p class="vacio-desc">Probá con otro término o limpiá la búsqueda para explorar todo el catálogo.</p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <button type="button" class="btn btn-primary px-4" @onclick="QuitarTexto">
+                            Limpiar búsqueda
+                        </button>
+                        @if (FiltrosActivosCount > 0 || (CategoriaId.HasValue && CategoriaId.Value > 0))
+                        {
+                            <button type="button" class="btn btn-outline-secondary px-4" @onclick="LimpiarFiltrosAsync">
+                                Limpiar todos los filtros
+                            </button>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <h2 class="vacio-titulo font-serif">No encontramos prendas con esos filtros</h2>
+                    <p class="vacio-desc">Probá cambiando los filtros o buscá con otro término para descubrir más opciones.</p>
+                    <button type="button" class="btn btn-primary px-4" @onclick="LimpiarFiltrosAsync">
+                        Limpiar filtros
+                    </button>
+                }
             </div>
         }
         else
@@ -711,7 +747,7 @@
             </div>
 
             <div class="sheet-footer d-flex gap-2">
-                <button type="button" class="btn btn-outline-secondary flex-fill" @onclick="LimpiarFiltrosMovil">Limpiar</button>
+                <button type="button" class="btn btn-outline-secondary flex-fill" @onclick="LimpiarFiltrosMovilAsync">Limpiar</button>
                 <button type="button" class="btn btn-primary flex-fill" @onclick="AplicarFiltrosMovil">Aplicar</button>
             </div>
         </div>
@@ -731,8 +767,17 @@
     [SupplyParameterFromQuery(Name = "estado")]
     public string? Estado { get; set; }
 
+    [SupplyParameterFromQuery(Name = "q")]
+    public string? BusquedaQuery { get; set; }
+
+    // Compatibilidad con enlaces previos que usaban ?texto=...
     [SupplyParameterFromQuery(Name = "texto")]
-    public string? Texto { get; set; }
+    public string? TextoLegacy { get; set; }
+
+    private string? TerminoBusquedaActivo =>
+        !string.IsNullOrWhiteSpace(BusquedaQuery)
+            ? BusquedaQuery.Trim()
+            : (!string.IsNullOrWhiteSpace(TextoLegacy) ? TextoLegacy.Trim() : null);
 
     [SupplyParameterFromQuery(Name = "soloDisponibles")]
     public bool? SoloDisponibles { get; set; }
@@ -757,6 +802,9 @@
     private string? _toastMensaje;
     private bool _destacarNovedades;
     private CancellationTokenSource? _novedadesCts;
+    private string? _ultimaBusquedaScrolleada;
+    private bool _pendienteScrollBusqueda;
+    private int _versionCarga;
 
     private bool _modalFiltrosMovilAbierto;
     private string? _modalTalle;
@@ -772,6 +820,12 @@
         (!string.IsNullOrWhiteSpace(Estado) ? 1 : 0) +
         (SoloDisponibles == true ? 1 : 0);
 
+    private bool TieneFiltrosParaLimpiar =>
+        FiltrosActivosCount > 0 ||
+        (CategoriaId.HasValue && CategoriaId.Value > 0) ||
+        !string.IsNullOrWhiteSpace(TerminoBusquedaActivo) ||
+        (!string.IsNullOrWhiteSpace(Orden) && !string.Equals(Orden, nameof(OrdenCatalogo.MasNuevos), StringComparison.OrdinalIgnoreCase));
+
     protected override async Task OnInitializedAsync()
     {
         if (AuthenticationStateTask is not null)
@@ -785,10 +839,13 @@
 
         try
         {
-            _opcionesFiltro = await CatalogoServicio.ObtenerOpcionesFiltroAsync();
+            using var scope = ScopeFactory.CreateScope();
+            var catalogoServicio = scope.ServiceProvider.GetRequiredService<ICatalogoServicio>();
+            _opcionesFiltro = await catalogoServicio.ObtenerOpcionesFiltroAsync();
         }
-        catch
+        catch (Exception ex)
         {
+            Logger.LogWarning(ex, "No se pudieron cargar las opciones de filtro del catálogo.");
             _opcionesFiltro = new OpcionesFiltroCatalogoDto();
         }
 
@@ -809,11 +866,43 @@
 
     protected override async Task OnParametersSetAsync()
     {
+        var terminoActual = TerminoBusquedaActivo;
+        if (!string.IsNullOrWhiteSpace(terminoActual))
+        {
+            if (!string.Equals(terminoActual, _ultimaBusquedaScrolleada, StringComparison.Ordinal))
+            {
+                _ultimaBusquedaScrolleada = terminoActual;
+                _pendienteScrollBusqueda = true;
+            }
+        }
+        else
+        {
+            _ultimaBusquedaScrolleada = null;
+            _pendienteScrollBusqueda = false;
+        }
+
         await CargarProductosAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_pendienteScrollBusqueda && !_cargando)
+        {
+            _pendienteScrollBusqueda = false;
+            try
+            {
+                await JS.InvokeVoidAsync("usaditosUi.scrollSuave", "catalogo-prendas");
+            }
+            catch
+            {
+                // Ignoramos si el circuito JS todavía no está disponible
+            }
+        }
     }
 
     private async Task CargarProductosAsync()
     {
+        var versionActual = ++_versionCarga;
         _cargando = true;
         _mensajeError = null;
 
@@ -845,7 +934,7 @@
             if (paginaActual < 1)
                 paginaActual = 1;
 
-            var textoFiltro = string.IsNullOrWhiteSpace(Texto) ? null : Texto.Trim();
+            var textoFiltro = TerminoBusquedaActivo;
             if (textoFiltro != null && textoFiltro.Length > CatalogoConstantes.TextoMaximo)
             {
                 textoFiltro = textoFiltro.Substring(0, CatalogoConstantes.TextoMaximo);
@@ -863,12 +952,25 @@
                 PageSize = CatalogoConstantes.PageSizePorDefecto
             };
 
-            _pagina = await CatalogoServicio.BuscarProductosAsync(filtros);
+            // Scope dedicado por consulta para evitar concurrencia de DbContext en navegaciones rápidas
+            using var scope = ScopeFactory.CreateScope();
+            var catalogoServicio = scope.ServiceProvider.GetRequiredService<ICatalogoServicio>();
+            var pagina = await catalogoServicio.BuscarProductosAsync(filtros);
+
+            // Descartar respuestas viejas si ya se disparó una búsqueda más reciente
+            if (versionActual != _versionCarga)
+                return;
+
+            _pagina = pagina;
             _productos.Clear();
             _productos.AddRange(_pagina.Items);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            if (versionActual != _versionCarga)
+                return;
+
+            Logger.LogError(ex, "Error al cargar los productos del catálogo.");
             _mensajeError = "No se pudieron cargar los productos. Intentá de nuevo.";
             _claseMensajeError = "alert-danger";
             _productos.Clear();
@@ -876,7 +978,10 @@
         }
         finally
         {
-            _cargando = false;
+            if (versionActual == _versionCarga)
+            {
+                _cargando = false;
+            }
         }
     }
 
@@ -894,7 +999,9 @@
 
         try
         {
-            var carritoActualizado = await CarritoServicio.AgregarProductoAsync(
+            using var scope = ScopeFactory.CreateScope();
+            var carritoServicio = scope.ServiceProvider.GetRequiredService<ICarritoServicio>();
+            var carritoActualizado = await carritoServicio.AgregarProductoAsync(
                 _clienteId.Value,
                 new AgregarItemCarritoRequest
                 {
@@ -972,9 +1079,16 @@
         NavegarConFiltros(nuevaPagina: pagina);
     }
 
-    private void LimpiarFiltros()
+    private async Task LimpiarFiltrosAsync()
     {
-        Navigation.NavigateTo("/catalogo");
+        var uriActual = Navigation.ToAbsoluteUri(Navigation.Uri);
+        if (!string.IsNullOrEmpty(uriActual.Query))
+        {
+            Navigation.NavigateTo("/catalogo");
+            return;
+        }
+
+        await CargarProductosAsync();
     }
 
     private void NavegarConFiltros(
@@ -1006,9 +1120,9 @@
         if (!string.IsNullOrWhiteSpace(e))
             queryParams["estado"] = e;
 
-        var txt = cambiarTexto ? nuevoTexto : Texto;
+        var txt = cambiarTexto ? nuevoTexto : TerminoBusquedaActivo;
         if (!string.IsNullOrWhiteSpace(txt))
-            queryParams["texto"] = txt;
+            queryParams["q"] = txt;
 
         var sd = cambiarSoloDisponibles ? nuevoSoloDisponibles : SoloDisponibles;
         if (sd.HasValue && sd.Value)
@@ -1104,12 +1218,12 @@
         _novedadesCts?.Dispose();
     }
 
-    private void LimpiarFiltrosMovil()
+    private async Task LimpiarFiltrosMovilAsync()
     {
         _modalTalle = null;
         _modalEstado = null;
         _modalSoloDisponibles = false;
         _modalFiltrosMovilAbierto = false;
-        LimpiarFiltros();
+        await LimpiarFiltrosAsync();
     }
 }

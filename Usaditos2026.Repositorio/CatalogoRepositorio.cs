@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Usaditos2026.BD.Datos;
 using Usaditos2026.BD.Datos.Entity;
@@ -76,20 +78,58 @@ namespace Usaditos2026.Repositorio
             if (filtros.Estado.HasValue)
                 query = query.Where(p => p.Estado == filtros.Estado.Value);
 
-            if (!string.IsNullOrWhiteSpace(filtros.Texto))
-            {
-                var texto = filtros.Texto.Trim().ToLower();
-                query = query.Where(p =>
-                    p.Nombre.ToLower().Contains(texto) ||
-                    p.Descripcion.ToLower().Contains(texto));
-            }
-
             if (filtros.SoloDisponibles)
                 query = query.Where(p => p.StockDisponible > 0);
 
+            if (!string.IsNullOrWhiteSpace(filtros.Texto))
+            {
+                var texto = filtros.Texto.Trim();
+
+                if (_context.Database.IsSqlServer())
+                {
+                    // Colación insensible a mayúsculas/minúsculas y acentos en SQL Server
+                    const string colacion = "Latin1_General_CI_AI";
+                    query = query.Where(p =>
+                        EF.Functions.Collate(p.Nombre, colacion).Contains(texto) ||
+                        (p.Descripcion != null && EF.Functions.Collate(p.Descripcion, colacion).Contains(texto)) ||
+                        (p.Categoria != null && EF.Functions.Collate(p.Categoria.Nombre, colacion).Contains(texto)) ||
+                        EF.Functions.Collate(p.Talle, colacion).Contains(texto) ||
+                        (p.Observaciones != null && EF.Functions.Collate(p.Observaciones, colacion).Contains(texto)));
+                }
+                else
+                {
+                    // Fallback para proveedores sin colación SQL (ej. InMemory en tests)
+                    var textoNormalizado = NormalizarTextoBusqueda(texto);
+                    var candidatos = await AplicarOrden(query, filtros.Orden).ToListAsync();
+                    var filtrados = candidatos
+                        .Where(p => CoincideTextoBusqueda(p, textoNormalizado))
+                        .ToList();
+
+                    var totalFiltrados = filtrados.Count;
+                    var paginaFiltrada = filtrados
+                        .Skip((filtros.Page - 1) * filtros.PageSize)
+                        .Take(filtros.PageSize)
+                        .ToList();
+
+                    return (paginaFiltrada, totalFiltrados);
+                }
+            }
+
             var total = await query.CountAsync();
 
-            query = filtros.Orden switch
+            query = AplicarOrden(query, filtros.Orden);
+
+            var productos = await query
+                .Skip((filtros.Page - 1) * filtros.PageSize)
+                .Take(filtros.PageSize)
+                .ToListAsync();
+
+            return (productos, total);
+        }
+
+        private static IQueryable<Producto> AplicarOrden(IQueryable<Producto> query, OrdenCatalogo orden)
+        {
+            return orden switch
             {
                 OrdenCatalogo.PrecioMenor => query
                     .OrderBy(p => p.Precio)
@@ -103,13 +143,32 @@ namespace Usaditos2026.Repositorio
                     .OrderByDescending(p => p.FechaAlta)
                     .ThenByDescending(p => p.Id)
             };
+        }
 
-            var productos = await query
-                .Skip((filtros.Page - 1) * filtros.PageSize)
-                .Take(filtros.PageSize)
-                .ToListAsync();
+        private static string NormalizarTextoBusqueda(string? valor)
+        {
+            if (string.IsNullOrWhiteSpace(valor))
+                return string.Empty;
 
-            return (productos, total);
+            var descompuesto = valor.Trim().Normalize(NormalizationForm.FormD);
+            var sb = new StringBuilder(descompuesto.Length);
+
+            foreach (var c in descompuesto)
+            {
+                if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
+                    sb.Append(char.ToLowerInvariant(c));
+            }
+
+            return sb.ToString().Normalize(NormalizationForm.FormC);
+        }
+
+        private static bool CoincideTextoBusqueda(Producto producto, string textoNormalizado)
+        {
+            return NormalizarTextoBusqueda(producto.Nombre).Contains(textoNormalizado, StringComparison.Ordinal) ||
+                   NormalizarTextoBusqueda(producto.Descripcion).Contains(textoNormalizado, StringComparison.Ordinal) ||
+                   NormalizarTextoBusqueda(producto.Categoria?.Nombre).Contains(textoNormalizado, StringComparison.Ordinal) ||
+                   NormalizarTextoBusqueda(producto.Talle).Contains(textoNormalizado, StringComparison.Ordinal) ||
+                   NormalizarTextoBusqueda(producto.Observaciones).Contains(textoNormalizado, StringComparison.Ordinal);
         }
 
         public async Task<List<(Categoria Categoria, int Cantidad)>> ListarCategoriasConCantidadAsync()

@@ -4,6 +4,8 @@
 @code {
     protected override void OnInitialized()
     {
-        Navigation.NavigateTo("/catalogo", forceLoad: true, replace: true);
+        var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+        var destino = string.IsNullOrEmpty(uri.Query) ? "/catalogo" : $"/catalogo{uri.Query}";
+        Navigation.NavigateTo(destino, forceLoad: true, replace: true);
     }
 }
