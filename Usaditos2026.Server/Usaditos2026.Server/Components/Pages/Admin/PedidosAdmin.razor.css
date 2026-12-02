@@ -259,8 +259,8 @@
 
 .pago-pendiente {
     background-color: #FFEAD9;
-    color: var(--brand-accent-orange);
-    border: 1px solid #FFD1B3;
+    color: #14342B;
+    border: 1px solid #F7C29B;
 }
 
 .pago-rechazado {

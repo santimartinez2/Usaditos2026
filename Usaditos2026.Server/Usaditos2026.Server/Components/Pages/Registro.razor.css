@@ -152,46 +152,42 @@
 .panel-brand-identity {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.9rem;
 }
 
-.brand-avatar-circle {
-    width: 44px;
-    height: 44px;
+.brand-emblem-ring {
+    padding: 3px;
     border-radius: 50%;
-    background-color: #FFFFFF;
-    color: var(--brand-primary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    background-color: rgba(255, 250, 238, 0.92);
+    box-shadow: 0 6px 18px rgba(10, 35, 28, 0.25);
     flex-shrink: 0;
 }
 
 .brand-title-group {
     display: flex;
     flex-direction: column;
+    gap: 0.12rem;
 }
 
 .brand-name-row {
     display: flex;
-    align-items: center;
+    align-items: baseline;
     gap: 0.35rem;
 }
 
 .brand-title-main {
-    font-family: var(--font-heading);
-    font-size: 1.25rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
     font-weight: 700;
-    color: #FFFFFF;
-    letter-spacing: -0.01em;
+    color: #FFFAEE;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
 }
 
-.brand-dot-accent {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background-color: var(--brand-accent-orange);
+.brand-title-hernando {
+    color: var(--brand-accent-yellow);
+    font-weight: 600;
+    letter-spacing: 0.01em;
 }
 
 .brand-subtitle-tag {
@@ -366,6 +362,7 @@
     border-radius: 12px;
     padding: 0.875rem 1rem;
     box-shadow: 0 2px 6px rgba(200, 69, 58, 0.06);
+    animation: fadeInUp 250ms ease-out both;
 }
 
 .error-icon-box {
@@ -586,7 +583,7 @@
 }
 
 .btn-auth-submit:active {
-    transform: translateY(0);
+    transform: scale(0.98);
 }
 
 /* Cambio entre Login y Registro */
