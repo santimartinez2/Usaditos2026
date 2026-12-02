@@ -1,21 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Usaditos Hernando">
   <defs>
     <linearGradient id="favSelva" x1="15%" y1="10%" x2="85%" y2="90%">
       <stop offset="0%" stop-color="#0E7C7B" />
       <stop offset="100%" stop-color="#0B7A5E" />
     </linearGradient>
+    <radialGradient id="favGlow" cx="30%" cy="22%" r="65%">
+      <stop offset="0%" stop-color="#62E6D2" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#0E7C7B" stop-opacity="0" />
+    </radialGradient>
   </defs>
 
-  <!-- Fondo circular verde esmeralda -->
-  <circle cx="32" cy="32" r="30" fill="url(#favSelva)" />
+  <!-- Fondo circular verde esmeralda con brillo suave y borde claro sutil para contraste en modo claro y oscuro -->
+  <circle cx="32" cy="32" r="31" fill="url(#favSelva)" />
+  <circle cx="32" cy="32" r="31" fill="url(#favGlow)" />
+  <circle cx="32" cy="32" r="30" fill="none" stroke="#FFFAEE" stroke-opacity="0.24" stroke-width="1.5" />
 
-  <!-- Destello amarillo sol arriba derecha y punto naranja arriba izquierda -->
-  <path d="M47 11 L48.8 15.8 L53.6 17.6 L48.8 19.4 L47 24.2 L45.2 19.4 L40.4 17.6 L45.2 15.8 Z" fill="#FFD23F" />
-  <circle cx="16.5" cy="19.5" r="3.2" fill="#FF8A3D" />
+  <!-- Destello amarillo sol arriba derecha y punto naranja cálido arriba izquierda -->
+  <path d="M47.5 11 L49.3 15.8 L54.1 17.6 L49.3 19.4 L47.5 24.2 L45.7 19.4 L40.9 17.6 L45.7 15.8 Z" fill="#FFD23F" />
+  <circle cx="16.5" cy="19.5" r="3.4" fill="#FF8A3D" />
 
-  <!-- Percha de trazo grueso y redondeado para máxima nitidez en 16x16 y 32x32 -->
-  <g fill="none" stroke="#FFFAEE" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M27.5 21 C27.5 16.4 31.2 14 34.8 16 C37.2 17.4 37.2 21 34.2 23 L32 24.5 L32 28" />
-    <path d="M32 28 L12.5 41.2 C10.4 42.6 11.4 46 14 46 L50 46 C52.6 46 53.6 42.6 51.5 41.2 Z" />
+  <!-- Percha minimalista de trazo grueso y redondeado para máxima nitidez en 16x16 y 32x32 -->
+  <g fill="none" stroke="#FFFAEE" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M27.5 21.6 C27.5 16.8 31.3 14.3 35 16.4 C37.4 17.8 37.4 21.4 34.4 23.4 L32 25 L32 28.6" />
+    <path d="M32 28.6 L12.8 41.6 C10.7 43 11.7 46.4 14.2 46.4 L49.8 46.4 C52.3 46.4 53.3 43 51.2 41.6 Z" />
   </g>
 </svg>
